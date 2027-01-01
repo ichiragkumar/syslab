@@ -54,6 +54,7 @@ function App(){
  {page==="Catalogue"?<Catalogue/>:page==="Playbooks"?(
   <Playbooks
     onLoadCase={(item) => {
+      setSelected(undefined);
       setActiveCase(item);
       window.location.hash = "Playground";
     }}
@@ -76,6 +77,7 @@ function App(){
                   if (selected?.id === id) setSelected(undefined);
                 }}
                 open={(run) => {
+                  setActiveCase(undefined);
                   setSelected(run);
                   window.location.hash = "Playground";
                 }}

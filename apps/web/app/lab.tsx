@@ -101,7 +101,9 @@ export function Lab({
   const [mobile, narrow] = useState(false);
   const active = busy(run);
   const key = active ? run?.id : undefined;
-  const appliedCaseId = useRef<number | undefined>(undefined);
+  const appliedCaseId = useRef<number | undefined>(
+    run ? currentCase?.id : undefined,
+  );
   const activeCaseRef = useRef(currentCase);
   activeCaseRef.current = currentCase;
   const activeRef = useRef(active);
