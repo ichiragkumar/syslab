@@ -13,7 +13,7 @@
     "setup": "node scripts/assets.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint apps packages services tests scripts",
-    "test": "node --import tsx --test tests/unit.test.ts tests/challenge.test.ts tests/theme.test.ts tests/seed.test.ts tests/local.test.ts tests/playbooks.test.ts",
+    "test": "node --import tsx --test tests/unit.test.ts tests/challenge.test.ts tests/theme.test.ts tests/seed.test.ts tests/local.test.ts tests/playbooks.test.ts tests/command-palette.test.ts",
     "test:integration": "node --import tsx --test tests/integration.test.ts",
     "test:e2e": "playwright test",
     "test:benchmark": "node --import tsx --test tests/live.test.ts",

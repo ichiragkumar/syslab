@@ -173,7 +173,11 @@ export function Lab({
     stream.onerror = () => disconnect(true);
     return () => stream.close();
   }, [key, update, client]);
-  async function execute(action?: "faults" | "cancel", shard?: number) {
+  async function execute(
+    action?: "faults" | "cancel",
+    shard?: number,
+    overrideConfig?: Config,
+  ) {
     if (pending) return;
     report("");
     wait(true);
@@ -181,7 +185,9 @@ export function Lab({
       if (action)
         await api("/experiments/" + run?.id + "/" + action, { shard });
       else {
-        const created = await api<Run>("/experiments", config);
+        const target = overrideConfig ?? config;
+        if (overrideConfig) set(overrideConfig);
+        const created = await api<Run>("/experiments", target);
         update(created);
         pairRuns(undefined);
         moveTo("Architecture");
@@ -238,6 +244,93 @@ export function Lab({
     toggle(false);
     expand(false);
   }
+  const examples = useMemo(() => {
+    const liveOk = cfg.mode === "live" && Boolean(health.data?.live);
+    const runMode: Config["mode"] = liveOk ? "live" : "simulation";
+    const clampRps = (n: number) => (liveOk ? Math.min(n, 160) : n);
+    const clampShards = (n: number) => (liveOk ? Math.min(n, 4) : n);
+    const recommendedBase: Config = currentCase
+      ? { ...defaults, ...currentCase.preset }
+      : {
+          ...defaults,
+          shards: 4,
+          index: true,
+          cache: true,
+          warmCache: true,
+          pattern: "hotspot",
+          rps: 180,
+        };
+    return [
+      {
+        id: "single-db",
+        label: "1 DB bottleneck",
+        detail: "1 shard · no cache · hotspot",
+        why: "Watch tail latency climb when one database serves all reads.",
+        config: {
+          ...defaults,
+          mode: runMode,
+          shards: 1,
+          index: true,
+          cache: false,
+          warmCache: false,
+          aggregate: false,
+          pattern: "hotspot" as const,
+          rps: clampRps(180),
+          duration: 8,
+        },
+      },
+      {
+        id: "recommended",
+        label: currentCase
+          ? `${currentCase.company} preset`
+          : "4 shards + Redis",
+        detail: `${clampShards(recommendedBase.shards)} ${clampShards(recommendedBase.shards) === 1 ? "shard" : "shards"} · ${recommendedBase.cache ? "cached" : "uncached"} · ${recommendedBase.pattern}`,
+        why: currentCase
+          ? "Runs the workload shape matched to this case study."
+          : "Spreads misses across shards and serves hot reads from Redis.",
+        config: {
+          ...recommendedBase,
+          mode: runMode,
+          shards: clampShards(recommendedBase.shards),
+          rps: clampRps(recommendedBase.rps),
+          duration: 8,
+        },
+      },
+      {
+        id: "fanout-stress",
+        label: "Fan-out stress",
+        detail: "4 shards · no cache · global reads",
+        why: "Every read hits all 4 shards — compare p95 against point lookups.",
+        config: {
+          ...defaults,
+          mode: runMode,
+          shards: clampShards(4),
+          index: true,
+          cache: false,
+          warmCache: false,
+          aggregate: true,
+          pattern: "burst" as const,
+          rps: clampRps(140),
+          duration: 8,
+        },
+      },
+    ];
+  }, [cfg.mode, currentCase, health.data?.live]);
+
+  const activeExampleId = examples.find(
+    (ex) =>
+      ex.config.shards === cfg.shards &&
+      ex.config.cache === cfg.cache &&
+      ex.config.aggregate === cfg.aggregate &&
+      ex.config.pattern === cfg.pattern,
+  )?.id;
+
+  function runExample(nextConfig: Config) {
+    if (active || pending) return;
+    if (run?.status === "completed") pin(run);
+    void execute(undefined, undefined, nextConfig);
+  }
+
   const paneScroll = architecture && !mobile && !wide ? "" : undefined;
   const controls = (
     <form
@@ -398,19 +491,54 @@ export function Lab({
                 <h2>
                   {controlled
                     ? "Repeat the workload"
-                    : cfg.shards === 1
-                      ? "Start with one database"
-                      : "Follow a customer’s orders"}
+                    : currentCase
+                      ? `Interactive model · ${currentCase.company}`
+                      : cfg.shards === 1
+                        ? "Start with one database"
+                        : "Follow a customer’s orders"}
                 </h2>
                 <p>
                   {controlled
                     ? "Only the shard count has changed. Run the experiment again to compare it with your saved baseline."
-                    : cfg.shards === 1
-                      ? "Run the experiment to see how long customers wait for an order history. Then split the orders across two databases and compare."
-                      : "Each shard holds a different group of customers. Trace a lookup below to see which shard handles it."}
+                    : currentCase
+                      ? `Testing a ${cfg.shards}-${cfg.shards === 1 ? "database" : "shard"}, ${cfg.cache ? "Redis-cached" : "uncached"}, ${cfg.pattern} workload (${cfg.rps} req/s). Pick a worked example below or click Run experiment.`
+                      : cfg.shards === 1
+                        ? "Run the experiment to see how long customers wait for an order history. Then split the orders across two databases and compare."
+                        : "Each shard holds a different group of customers. Pick an example below or trace a lookup to see which shard handles it."}
                 </p>
               </>
             )}
+          </section>
+          <section className="lab-examples" aria-label="Worked examples">
+            <div className="lab-examples-head">
+              <span>Try an example</span>
+              <span className="lab-examples-hint">
+                One click applies settings and runs an 8s{" "}
+                {cfg.mode === "live" && health.data?.live
+                  ? "live"
+                  : "simulated"}{" "}
+                run
+              </span>
+            </div>
+            <div className="lab-examples-grid">
+              {examples.map((ex) => (
+                <button
+                  key={ex.id}
+                  type="button"
+                  className="lab-example-card"
+                  aria-pressed={activeExampleId === ex.id}
+                  disabled={active || pending}
+                  onClick={() => runExample(ex.config)}
+                >
+                  <span className="lab-example-title">
+                    <Play size={13} aria-hidden="true" />
+                    {ex.label}
+                  </span>
+                  <span className="lab-example-meta">{ex.detail}</span>
+                  <span className="lab-example-why">{ex.why}</span>
+                </button>
+              ))}
+            </div>
           </section>
           <div className="canvas">
             <div className="spread">
@@ -490,7 +618,50 @@ export function Lab({
           {run.phase} · Trial {run.trial}/{cfg.trials}
         </p>
       )}
-      <Metrics sample={sample} run={run} />
+      <Metrics
+        sample={sample}
+        run={run}
+        config={cfg}
+        busyRun={active}
+        onQuickRun={() => {
+          const target = examples[1]?.config ?? { ...cfg, duration: 8 };
+          runExample(target);
+        }}
+        onFollowUp={() => {
+          if (!run || active || pending) return;
+          if (controlled && reference) {
+            pairRuns([run.id, reference.id]);
+            moveTo("Compare");
+            return;
+          }
+          pin(run);
+          if (cfg.shards > 1) {
+            void execute(undefined, undefined, { ...cfg, shards: 1 });
+          } else if (cfg.cache) {
+            void execute(undefined, undefined, {
+              ...cfg,
+              cache: false,
+              warmCache: false,
+            });
+          } else {
+            void execute(undefined, undefined, {
+              ...cfg,
+              shards: 4,
+              cache: true,
+              warmCache: true,
+            });
+          }
+        }}
+        followUpLabel={
+          controlled && reference
+            ? "Compare with baseline"
+            : cfg.shards > 1
+              ? "Compare vs. 1 DB"
+              : cfg.cache
+                ? "Re-run with cache OFF"
+                : "Compare vs. 4 shards + Redis"
+        }
+      />
       {run && run.trials.length > 1 && (
         <details>
           <summary>Completed trials</summary>
@@ -536,23 +707,46 @@ export function Lab({
     <div className="lab">
       <div>
         <section className="toolbar">
-          <div>
+          <div className="toolbar-copy">
             <h1>
-              {currentCase
-                ? `${currentCase.company} · ${currentCase.title}`
-                : "Database sharding"}
+              {currentCase ? currentCase.title : "Database sharding"}
             </h1>
-            <p>
-              {tab === "Local database"
-                ? "Inspect the rows you seeded locally. Live experiments use separate temporary databases."
-                : tab === "Challenge"
-                  ? "Work through the problem at your own pace. Each step saves locally."
-                  : tab === "Compare"
-                    ? "Compare the same workload before and after changing one setting."
-                    : currentCase
-                      ? currentCase.summary
-                      : "Learn how splitting orders across databases changes response times and reliability."}
-            </p>
+            {tab === "Architecture" && currentCase ? (
+              <div className="toolbar-case-line">
+                <span>
+                  <strong>{currentCase.company}</strong> · {currentCase.domain}{" "}
+                  · Case #{String(currentCase.id).padStart(2, "0")}
+                </span>
+                <a
+                  href={currentCase.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="lab-case-source"
+                >
+                  Read blog
+                  <ExternalLink size={13} aria-hidden="true" />
+                </a>
+                <button
+                  type="button"
+                  className="lab-reset-pill"
+                  disabled={active || pending}
+                  onClick={() => chooseCase(undefined)}
+                >
+                  <RotateCcw size={13} aria-hidden="true" />
+                  Reset to Lab 25
+                </button>
+              </div>
+            ) : (
+              <p>
+                {tab === "Local database"
+                  ? "Inspect the rows you seeded locally. Live experiments use separate temporary databases."
+                  : tab === "Challenge"
+                    ? "Work through the problem at your own pace. Each step saves locally."
+                    : tab === "Compare"
+                      ? "Compare the same workload before and after changing one setting."
+                      : "Split orders across databases, toggle caching, and stop a shard to see how latency and reliability respond."}
+              </p>
+            )}
           </div>
           <div className="actions">
             {active ? (
@@ -622,21 +816,19 @@ export function Lab({
           </a>
         </section>
         {currentCase && (
-          <details className="lab-case-brief" open>
+          <details className="lab-case-brief">
             <summary>
               <span className="lab-case-summary-row">
                 <span className="lab-case-meta">
-                  <strong>{currentCase.company}</strong> · {currentCase.region}{" "}
-                  · {currentCase.domain}
+                  <strong>Case notes &amp; failure mode</strong> ·{" "}
+                  {currentCase.summary}
                 </span>
                 <span className="lab-case-tag">
-                  Case #{String(currentCase.id).padStart(2, "0")} ·{" "}
-                  {currentCase.difficulty}
+                  {currentCase.region} · {currentCase.difficulty}
                 </span>
               </span>
             </summary>
             <div className="lab-case-body">
-              <p className="lab-case-summary">{currentCase.summary}</p>
               <div className="lab-case-grid">
                 <div>
                   <h4>Pick this when</h4>
@@ -1060,7 +1252,50 @@ const fmt = (n?: number) =>
   n == null ? "—" : n.toLocaleString("en", { maximumFractionDigits: 2 });
 const correctness = (r?: Run) =>
   r?.correct === undefined ? "Unchecked" : r.correct ? "Passed" : "Failed";
-function Metrics({ sample, run }: { sample?: Sample; run?: Run }) {
+function explainSetup(c: Config): string {
+  const target = c.aggregate
+    ? `every cache miss fans out across all ${c.shards} ${c.shards === 1 ? "database" : "shards"}`
+    : c.shards === 1
+      ? "all uncached requests queue on 1 database"
+      : `uncached reads route directly to 1 of ${c.shards} ${c.index ? "indexed " : ""}shards`;
+  const cachePart = c.cache
+    ? `Redis ${c.warmCache ? "(pre-warmed)" : "(cold start)"} intercepts repeat reads, and `
+    : "Caching is off, so ";
+  return `${cachePart}${target} under ${c.pattern} traffic at ${c.rps} req/s.`;
+}
+
+function explainOutcome(c: Config, sample: Sample): string {
+  const label =
+    c.mode === "simulation" ? "Simulated takeaway" : "Measured takeaway";
+  if ((sample.failed ?? 0) > 0) {
+    return `${label}: ${fmt(sample.failed)} requests failed (p95 ${fmt(sample.p95)} ms) during overload or shard outage, while healthy shards kept serving.`;
+  }
+  const hitPart =
+    c.cache && sample.hitRate !== undefined
+      ? `Redis absorbed ${fmt(sample.hitRate)}% of reads`
+      : c.aggregate
+        ? `global reads fanned out to all ${c.shards} shards`
+        : `${c.shards} ${c.shards === 1 ? "database handled" : "shards split"} the traffic`;
+  return `${label}: p95 finished at ${fmt(sample.p95)} ms at ${fmt(sample.rps)} req/s with 0 failed requests — ${hitPart}.`;
+}
+
+function Metrics({
+  sample,
+  run,
+  config,
+  busyRun,
+  onQuickRun,
+  onFollowUp,
+  followUpLabel,
+}: {
+  sample?: Sample;
+  run?: Run;
+  config: Config;
+  busyRun: boolean;
+  onQuickRun: () => void;
+  onFollowUp: () => void;
+  followUpLabel: string;
+}) {
   const [series, plot] = useState("p95");
   const metric = values.find(([key]) => key === series) ?? values[2];
   return (
@@ -1068,23 +1303,60 @@ function Metrics({ sample, run }: { sample?: Sample; run?: Run }) {
       <p className="metric-note">
         p95 latency is the time within which 95% of requests finish.
       </p>
-      {sample && (
-        <>
-          <dl>
-            <dt>p95 latency</dt>
-            <dd className="big">{fmt(sample.p95)} ms</dd>
-          </dl>
-          <dl>
-            <dt>Requests / s</dt>
-            <dd>{fmt(sample.rps)}</dd>
-          </dl>
-          <dl>
-            <dt>Failed</dt>
-            <dd>{fmt(sample.failed)}</dd>
-          </dl>
-        </>
-      )}
       {sample ? (
+        <>
+          <div className="lab-verdict" role="status">
+            {explainOutcome(config, sample)}
+          </div>
+          <div className="lab-kpi-grid">
+            <dl>
+              <dt>p95 latency</dt>
+              <dd className="big">{fmt(sample.p95)} ms</dd>
+            </dl>
+            <dl>
+              <dt>Requests / s</dt>
+              <dd>{fmt(sample.rps)}</dd>
+            </dl>
+            <dl>
+              <dt>{config.cache ? "Cache hits" : "p50 latency"}</dt>
+              <dd>
+                {config.cache
+                  ? `${fmt(sample.hitRate)}%`
+                  : `${fmt(sample.p50)} ms`}
+              </dd>
+            </dl>
+            <dl>
+              <dt>Failed</dt>
+              <dd>{fmt(sample.failed)}</dd>
+            </dl>
+          </div>
+        </>
+      ) : (
+        <div className="lab-expect-card">
+          <div className="lab-expect-pills">
+            <span>
+              {config.shards} {config.shards === 1 ? "DB" : "shards"}
+            </span>
+            <span>{config.cache ? "Redis ON" : "No cache"}</span>
+            <span>{config.pattern}</span>
+            <span>{config.rps} req/s</span>
+          </div>
+          <p className="lab-expect-copy">
+            {busyRun ? "Waiting for the first requests…" : explainSetup(config)}
+          </p>
+          {!busyRun && (
+            <button
+              type="button"
+              className="lab-quick-run"
+              onClick={onQuickRun}
+            >
+              <Play size={14} aria-hidden="true" />
+              Run quick 8s example
+            </button>
+          )}
+        </div>
+      )}
+      {sample && (
         <div className="chart">
           <label>
             Chart
@@ -1133,12 +1405,15 @@ function Metrics({ sample, run }: { sample?: Sample; run?: Run }) {
             </ResponsiveContainer>
           )}
         </div>
-      ) : (
-        <p>
-          {busy(run)
-            ? "Waiting for the first requests…"
-            : "Run the experiment to see latency, throughput and errors here."}
-        </p>
+      )}
+      {run?.status === "completed" && !busyRun && (
+        <button
+          type="button"
+          className="lab-followup-btn"
+          onClick={onFollowUp}
+        >
+          {followUpLabel}
+        </button>
       )}
       {sample && (
         <>

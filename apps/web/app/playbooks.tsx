@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   BookOpen,
@@ -173,16 +173,26 @@ function CaseCard({
 
 export function Playbooks({
   onLoadCase,
+  initialPlaybookId,
 }: {
   onLoadCase: (item: CaseStudy) => void;
+  initialPlaybookId?: string;
 }) {
   const [view, setView] = useState<ViewMode>("playbooks");
 
   // Playbooks view state
   const [pbQuery, setPbQuery] = useState("");
   const [pbDomain, setPbDomain] = useState<CaseDomain | "">("");
-  const [pbPage, setPbPage] = useState(0);
-  const [selectedPlaybookId, setSelectedPlaybookId] = useState<string>("");
+  const [pbPage, setPbPage] = useState(() => {
+    if (!initialPlaybookId) return 0;
+    const idx = PLAYBOOK_LIBRARY.playbooks.findIndex(
+      (p) => p.id === initialPlaybookId,
+    );
+    return idx >= 0 ? Math.floor(idx / PAGE_SIZE) : 0;
+  });
+  const [selectedPlaybookId, setSelectedPlaybookId] = useState<string>(
+    initialPlaybookId ?? "",
+  );
   const [showAllInPlaybook, setShowAllInPlaybook] = useState(false);
 
   // Teams view state
@@ -207,6 +217,20 @@ export function Playbooks({
 
   const playbooks = useMemo(() => data?.playbooks ?? [], [data]);
   const cases = useMemo(() => data?.cases ?? [], [data]);
+
+  useEffect(() => {
+    if (!initialPlaybookId) return;
+    setView("playbooks");
+    setPbQuery("");
+    setPbDomain("");
+    setShowAllInPlaybook(false);
+    setSelectedPlaybookId(initialPlaybookId);
+    const list = playbooks.length ? playbooks : PLAYBOOK_LIBRARY.playbooks;
+    const idx = list.findIndex((p) => p.id === initialPlaybookId);
+    if (idx >= 0) {
+      setPbPage(Math.floor(idx / PAGE_SIZE));
+    }
+  }, [initialPlaybookId, playbooks]);
 
   const playbookById = useMemo(() => {
     const map = new Map<string, Playbook>();
