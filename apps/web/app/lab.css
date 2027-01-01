@@ -1,0 +1,404 @@
+.lab {
+  font-size: 15px;
+  line-height: 1.5;
+  --gutter: clamp(20px, 3.8vw, 72px);
+  --inner: clamp(17px, 1.6vw, 30px);
+}
+.lab .toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px var(--gutter) 14px;
+  background: var(--bg);
+  border-bottom: 0;
+  position: static;
+}
+.lab .toolbar h1 {
+  font-size: clamp(27px, 2.65vw, 42px);
+  margin: 0;
+  font-weight: 580;
+  letter-spacing: -0.05em;
+}
+.lab .toolbar p {
+  font-size: 16px;
+  margin: 6px 0 0;
+  max-width: 68ch;
+  line-height: 1.45;
+}
+.lab .toolbar .actions {
+  flex-shrink: 0;
+}
+.lab .toolbar button:not(.monaco-editor *) {
+  font-size: 16px;
+  min-height: 46px;
+  padding-inline: 22px;
+}
+.lab .lab-navigation {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  border-bottom: 1px solid var(--line);
+  padding: 0 var(--gutter);
+}
+.lab .lab-navigation button:not(.monaco-editor *) {
+  min-height: 48px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 0;
+  font-size: 15px;
+}
+.lab .lab-navigation button[aria-pressed="true"]:not(.monaco-editor *),
+.lab .lab-navigation button:enabled:hover:not(.monaco-editor *) {
+  color: var(--accent);
+  border-bottom-color: currentColor;
+  background: transparent;
+}
+.lab .lab-navigation button.icon {
+  margin-left: auto;
+}
+.lab .lab-prompt {
+  padding: var(--inner) var(--inner) 20px;
+  background: var(--bg);
+}
+.lab .lab-prompt h2 {
+  font-size: clamp(21px, 1.75vw, 27px);
+  letter-spacing: -0.035em;
+}
+.lab .lab-prompt p {
+  margin: 7px 0 0;
+  line-height: 1.5;
+  max-width: 65ch;
+}
+.lab .lab-prompt button {
+  margin-top: 10px;
+}
+.lab progress {
+  display: block;
+  width: 100%;
+  height: 7px;
+  margin-top: 14px;
+  accent-color: var(--accent);
+}
+.lab .workspace {
+  min-width: 0;
+  font-size: 15px;
+}
+.lab > .workspace {
+  height: auto;
+  overflow: visible;
+  max-width: 1150px;
+  margin: auto;
+}
+.lab .workspace .canvas {
+  padding: 15px var(--inner) 18px;
+  border-block: 1px solid var(--line);
+}
+.lab .workspace .canvas .topology {
+  width: 100%;
+  max-height: 44svh;
+  min-height: 160px;
+  margin: 5px auto 14px;
+}
+.lab .gridpanels {
+  height: max(620px, calc(100dvh - 245px)) !important;
+}
+.lab [data-separator] {
+  width: 2px;
+}
+.lab .controls,
+.lab .metrics {
+  padding: var(--inner);
+  font-size: 15px;
+}
+.lab :is(.controls, .metrics, .console) h3 {
+  font-size: 18px;
+  letter-spacing: -0.025em;
+  margin-bottom: 14px;
+}
+.lab .controls input:not(.monaco-editor *),
+.lab select,
+.lab textarea:not(.monaco-editor *) {
+  font-size: 14px;
+  font-family: inherit;
+}
+.lab .controls input[type="number"] {
+  width: 42%;
+  max-width: 126px;
+}
+.lab .controls input[type="checkbox"]:checked::before {
+  background: var(--bg);
+}
+.lab .controls input[type="checkbox"]:checked {
+  background: var(--accent);
+}
+.lab .controls label {
+  font-size: 14px;
+  color: var(--ink);
+  min-height: 36px;
+  gap: 8px;
+}
+.lab .controls .mode-note,
+.lab .metrics .metric-note,
+.lab .controls p,
+.lab .metrics p {
+  margin: 8px 0 12px;
+  line-height: 1.5;
+  font-size: 14px;
+}
+.lab .controls summary {
+  padding-top: 12px;
+  margin-top: 12px;
+}
+.lab .controls .lab-help summary,
+.lab .metrics .lab-help summary {
+  color: var(--accent);
+  padding-top: 8px;
+  border: 0;
+  font-size: 14px;
+  margin-top: 6px;
+}
+.lab .controls select {
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+.lab .controls table {
+  font-size: 13px;
+}
+.lab .metrics dl {
+  padding: 3px 0;
+}
+.lab .metrics dd {
+  font-size: 15px;
+}
+.lab .metrics .big {
+  font-size: 24px;
+  font-weight: 570;
+  letter-spacing: -0.04em;
+}
+.lab .metrics .chart select {
+  max-width: 69%;
+}
+.lab .workspace .spread {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 14px;
+}
+.lab .console {
+  padding: var(--inner);
+}
+.lab .console pre,
+.lab .guide pre {
+  font-size: 14px;
+}
+.lab .guide {
+  max-width: 760px;
+  font-size: 17px;
+  padding: 24px var(--inner) 45px;
+}
+.lab .guide h2 {
+  font-size: clamp(23px, 2.2vw, 32px);
+  letter-spacing: -0.035em;
+  margin-top: 32px;
+}
+.lab .guide .spread {
+  font-size: 15px;
+  margin: 8px 0;
+}
+.lab .guide select {
+  margin: 0;
+  width: 100%;
+  font-size: 16px;
+  padding: 10px 12px;
+}
+.lab .guide textarea:not(.monaco-editor *) {
+  font-size: 16px;
+  line-height: 1.5;
+}
+.lab .guide textarea[aria-label="Routing code"] {
+  font-family: var(--font-geist-mono), monospace;
+}
+.lab .guide button:not(.monaco-editor *) {
+  font-size: 15px;
+  min-height: 40px;
+}
+.lab .guide .guide-footer {
+  font-size: 14px;
+  margin: 20px 0 0;
+}
+.lab .guide .spread:last-of-type {
+  margin-top: 25px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.lab .guide [role="status"] {
+  padding: 12px 18px;
+  background: var(--deep);
+  margin-top: 18px;
+}
+.lab .guide [aria-label="Failed"] {
+  color: var(--danger);
+}
+.lab .guide [aria-label="Passed"] {
+  color: var(--accent);
+}
+.lab .workspace .compare {
+  padding: 28px var(--inner);
+}
+.compare .pair select {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.compare .pair label {
+  align-items: stretch;
+  min-width: 0;
+}
+.compare table {
+  table-layout: fixed;
+}
+.compare td {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1070px) {
+  .lab .toolbar {
+    padding-block: 18px 8px;
+    gap: 14px;
+  }
+  .lab .controls,
+  .lab .metrics {
+    height: auto;
+    overflow: visible;
+    border-bottom: 1px solid var(--line);
+  }
+  .lab .controls fieldset {
+    display: block;
+  }
+  .lab .controls label:first-child {
+    flex-direction: row;
+    align-items: center;
+  }
+  .lab .controls fieldset > label:first-child select {
+    width: 50%;
+  }
+  .lab .controls summary {
+    font-size: 16px;
+  }
+  .lab button.mobile-toggle:not(.monaco-editor *) {
+    border-bottom: 1px solid var(--line);
+    padding: 14px;
+    font-size: 15px;
+    min-height: 44px;
+  }
+  .lab .lab-prompt,
+  .lab .workspace .canvas,
+  .lab .metrics,
+  .lab .controls,
+  .lab .console {
+    padding-inline: var(--gutter);
+  }
+  .lab .metrics p {
+    max-width: 68ch;
+  }
+  .lab .workspace .canvas .topology {
+    max-height: 340px;
+  }
+  .lab .metrics .actions button {
+    min-height: 44px;
+  }
+  .lab .workspace .guide {
+    margin: auto;
+  }
+}
+@media (max-width: 680px) {
+  .lab {
+    --gutter: 16px;
+    --inner: 16px;
+  }
+  .lab .toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .lab .toolbar p {
+    font-size: 15px;
+  }
+  .lab .toolbar .actions button {
+    width: 100%;
+    min-height: 43px;
+  }
+  .lab .lab-navigation {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 10px;
+  }
+  .lab .lab-navigation button:not(.monaco-editor *) {
+    min-height: 42px;
+    font-size: 14px;
+  }
+  .lab .workspace .spread {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .lab .workspace .canvas .topology {
+    max-height: none;
+  }
+  .lab .controls input:not(.monaco-editor *),
+  .lab select {
+    font-size: 16px;
+  }
+  .lab .controls fieldset > label:first-child {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .lab .controls fieldset > label:first-child select {
+    width: 100%;
+  }
+  .lab .guide {
+    font-size: 16px;
+  }
+  .lab .guide .spread {
+    gap: 10px;
+  }
+  .lab .compare {
+    font-size: 14px;
+  }
+  .compare .pair {
+    grid-template-columns: 1fr;
+  }
+  .compare .pair .actions {
+    gap: 6px;
+  }
+  .compare td,
+  .compare th {
+    padding: 9px 5px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lab .guide,
+  .lab .compare,
+  .lab .lab-prompt {
+    animation: lab-in 0.24s cubic-bezier(0.25, 0.65, 0.3, 1);
+  }
+  @keyframes lab-in {
+    from {
+      opacity: 0.55;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+.compare .result-delta {
+  padding: 16px;
+  background: var(--deep);
+  margin-block: 16px;
+}
+.compare .result-delta p {
+  margin: 8px 0 0;
+}

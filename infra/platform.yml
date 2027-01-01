@@ -1,0 +1,21 @@
+name: systemlab-platform
+services:
+  metadata:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: systemlab
+      POSTGRES_DB: systemlab
+      POSTGRES_PASSWORD: ${SYSTEMLAB_DB_PASSWORD:?Set a local metadata password}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - history:/var/lib/postgresql/data
+    mem_limit: 256m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "systemlab"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  history:

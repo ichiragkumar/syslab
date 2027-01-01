@@ -32,3 +32,8 @@ Source: locally cached npm registry metadata. Review resolved transitives and im
 - typescript-eslint 8.53.0 — MIT
 - prettier 3.7.4 — MIT
 - turbo 2.10.12 — MIT
+
+## Distribution
+The landing walkthrough uses the installed stageshow 1.1.1 playback subset. Its MIT licence and notices are in packages/ui/stage. No third-party product marks are required. The payments reference is discussed in ADR 003. No Go service code was imported.
+
+Live infrastructure references external Node 24 Alpine, PostgreSQL 17 Alpine, Redis 7.2 Alpine and grafana/k6 1.4.2 images. Images are pulled locally and identified by Docker image ID in live records. They are not included here. Image contents and redistribution obligations remain to be checked before packaging a deployment. The npm lockfile captures resolved package metadata. ESLint 9.39.2 is deprecated. The current offline environment provides this lint toolchain.

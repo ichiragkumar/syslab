@@ -15,3 +15,6 @@ Cache derived query results inside the trial only. Keys must distinguish custome
 ## Later modules
 
 Inventory reservations and cart changes need explicit concurrency tests. Payment intents, provider attempts, idempotent event receipts, immutable balanced ledger postings, reconciliation exceptions and payouts belong to a separate synthetic-money boundary. No card data or external provider credentials belong in this schema.
+
+## First slice implementation
+Checkout creates a single-item cart per operation and atomically consumes one unit, inserts an order and item and marks the cart closed. The cart ID is the operation key. Inventory starts after the historical dataset with 100,000 available units per product split evenly across shard-local allocations. This avoids cross-shard inventory coordination in the routing experiment. The audit checks each allocation against closed carts, cart and order correspondence, order item presence, ownership, logical uniqueness, prices and acknowledged write IDs. Reservation expiry, interactive multi-item carts and cross-shard inventory transfers are future labs.

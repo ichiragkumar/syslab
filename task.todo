@@ -1,3 +1,21 @@
-IN PROGRESS • M0 documentation and contracts
-PLANNED • Local vertical slice
-BLOCKED • Docker daemon and localhost unavailable in this sandbox
+SystemLab • 2027-01-01 • local engineering preview
+Current state IN PROGRESS • Lab 25. Release acceptance is BLOCKED.
+
+Cycle 0 • Specifications
+- Completed the project specifications, ADRs, payment reference review, 100 numbered briefs, catalogue and ownership rules.
+- VERIFIED catalogue integrity via npm test. All titles, objectives, failures, exercises and evidence match the individual files. Prerequisites point backwards.
+
+Cycle 1 • Foundation, simulator and assessment
+- Implemented Next.js, Fastify, SQLite history and optional PostgreSQL, SSE events, deterministic workloads, router process and guide.
+- VERIFIED offline unit, contrast token, challenge and API integration scenarios. 11 unit/challenge/theme checks and 2 integration checks passed. These include simulation outage, SSE completion, replay, cancellation, export, deletion and reopening a saved SQLite record.
+- Clean npm installation, lint, strict tsc, Turbo checks and Next production build passed. npm workspaces use cached dependencies. Registry and pnpm metadata unavailable in this sandbox.
+
+Cycle 2 • Infrastructure and product integration
+- TESTING isolated Compose runner, commerce checkout and audit, monthly partitions, secondary indexes, Redis, k6, query plans, request logs and recovery.
+- VERIFIED 5 offline benchmark checks including Compose validation, bundling and audit rejection. Optional platform Compose configuration validated.
+- BLOCKED live benchmark attempted with LIVE_TEST=1. Docker socket permission denied. Native initdb also failed on shared memory. No live performance data or successful Docker lifecycle recorded.
+- BLOCKED Playwright suite attempted. Loopback bind EPERM on 127.0.0.1:3000. Chromium also failed at macOS Mach port startup. Three tests discovered. Visual, focus, hover, mobile and stageshow rehearsal pending.
+- No release claim. PostgreSQL history mode, Docker image pull, k6 data collection, fault recovery and budget on an 8 GB machine need independent execution. No hosted sandbox.
+- Decisions: npm lock, local SQLite fallback, numeric expression grammar, SVG topology and custom controls. Simulation defaults to one trial. Comparisons need manual alternation. No external telemetry collection.
+- Next: run npm run test:live and npm run test:e2e on an unrestricted local Docker host. Inspect both themes and stageshow rehearsal. Validate cleanup and measure host pressure before promoting status. Resolve tracked dependency files in the pre-existing setup commit without rewriting shared history.
+- PLANNED labs other than 25. Next deliver independently assessable indexing, partitioning and caching guides, load balancing and synthetic payments. Later work includes queue-backed remote workers, OpenTelemetry dashboards, cost modelling, advanced commerce and the remaining roadmap.

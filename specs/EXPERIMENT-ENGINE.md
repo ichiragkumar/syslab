@@ -16,3 +16,10 @@ Persist the learner's prediction, explicit execution mode and immutable configur
 ## Interpretation
 
 Compare single versus multiple instances, monthly partitions and caching independently. Record configuration differences. Discuss overhead for small datasets, cross-shard reads, cold caches, hotspots and resource dilution. Never infer an improvement from a toggle or claim causality across multiple changes. Keep each trial's percentiles separate. Simulation predictions are model outputs and cannot validate live infrastructure.
+
+## Reading the evidence
+The model uses a serialized queue per shard, an independent VU pool and synthetic millisecond service-time formulas. The indexed lookup grows with log2 of the eligible row count. Scans grow linearly. Global reads wait for the slowest queue. The model applies a fixed coordination cost, 5-second cache TTL and a 2-second timeout. Warm-up preloads model keys only. It cannot estimate a particular production host.
+
+Live requests use k6 scenario iteration indices. Shard request counts are inferred logical routes excluding observed cache hits. The request log retains the latest 30 outcomes. Query plans come from separate illustrative queries. Percentiles include attempts with error responses. The live summary divides attempts by configured seconds, and reports successful, failed and dropped counts separately. Sampled CPU sums percentages across app, Redis and databases and may exceed 100%. Summary CPU is the sample mean and memory is the peak sampled aggregate MiB. Network and block counters are cumulative container I/O including setup. Connections report pooled sockets. Cache hit rate covers labelled hits and misses. Redis cold starts clear keys without evicting PostgreSQL pages.
+
+Repeated trials preserve separate summaries and JSON sample series. The UI shows the last trial. Manual paired alternation, source machine contention, incomplete delivery, fault timing and model assumptions limit causal claims. No price estimate, server-side distributed tracing or automatic statistical significance claim is produced.

@@ -1,0 +1,27 @@
+name: systemlab-dataset
+services:
+  store:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: labseed
+      POSTGRES_DB: labstore
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    ports:
+      - "127.0.0.1:55433:5432"
+    volumes:
+      - catalogue:/var/lib/postgresql/data
+    command: ["postgres", "-c", "shared_buffers=96MB", "-c", "max_connections=16"]
+    mem_limit: 768m
+    cpus: 1.5
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "labseed", "-d", "labstore"]
+      interval: 2s
+      timeout: 3s
+      retries: 40
+secrets:
+  db_password:
+    file: ../.systemlab/dataset-password
+volumes:
+  catalogue:

@@ -1,0 +1,14 @@
+node_modules/
+.next/
+*.tsbuildinfo
+.env*
+!.env.example
+.systemlab/
+apps/web/public/vs/
+test-results/
+playwright-report/
+.turbo/
+dist/
+.DS_Store
+apps/web/next-env.d.ts
+.taste-skill/

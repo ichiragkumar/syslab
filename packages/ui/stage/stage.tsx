@@ -203,7 +203,7 @@ export function Stage<S extends object>({
       ro.disconnect()
       hosts.disconnect()
     }
-  }, [width, compact?.below, compact?.width, fillProp]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [width, compact?.below, compact?.width, fillProp])
 
   // Rects of every data-target, in stage pixels, refreshed after each commit.
   const [rects, setRects] = useState<Record<string, Rect>>({})
@@ -330,7 +330,7 @@ export function Stage<S extends object>({
   // cursor is mid-story, and a resize must not send it back to rest
   useLayoutEffect(() => {
     if (cursor && !loopAt.current) place(resolve(restAt()))
-  }, [scale, layout]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [scale, layout])
 
   // Back to the start. `glide` (a hover stage settling as the pointer leaves)
   // lets the scene's own transitions carry it back and walks the cursor home;
@@ -393,7 +393,7 @@ export function Stage<S extends object>({
       }
       step()
     })
-  }, [layout]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [layout])
 
   // Each run gets its own act (act.ts), bound to its own signal, so a
   // canceled run can never pick up the next run's signal and keep going.
@@ -403,7 +403,7 @@ export function Stage<S extends object>({
         rootRef, cursorRef, pos, hovered, kindRef, keysRef, dragging, autoUsed, autoRef, scaleRef,
         speed, layout, cursor, resolve, place, remeasure, ripple, setState, setKind, setKeys, setLastKeys,
       }),
-    [resolve, place, speed, layout], // eslint-disable-line react-hooks/exhaustive-deps
+    [resolve, place, speed, layout],
   )
 
   // Run the loop only while the stage is on screen and the tab is visible.
@@ -527,12 +527,12 @@ export function Stage<S extends object>({
       onScreen = entry.isIntersecting
       // Off screen its CSS animations pause too, so nothing runs out of view
       markOffscreen()
-      onScreen ? start() : stop()
+      if (onScreen) start(); else stop()
     })
     io.observe(root)
     const onVisibility = () => {
       markOffscreen()
-      document.hidden ? stop() : start()
+      if (document.hidden) stop(); else start()
     }
     document.addEventListener('visibilitychange', onVisibility)
     const enter = () => {
@@ -558,11 +558,11 @@ export function Stage<S extends object>({
       autoRef.current = null
       cancelReset()
     }
-  }, [still, script, makeAct, play, layout]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [still, script, makeAct, play, layout])
 
   useLayoutEffect(() => {
     if (cursor && !still && !dragging.current) autoRef.current?.(pos.current)
-  }, [state]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [state])
 
   const look = useMemo(() => ({ theme, palette, fidelity, layout }), [theme, palette, fidelity, layout])
   const showCursor = cursor && (!script || !still || cursor.still)
