@@ -1,4 +1,5 @@
 import { GeistMono } from "geist/font/mono";
+import "lenis/dist/lenis.css";
 import "./figtree/font.css";
 import "./styles.css";
 

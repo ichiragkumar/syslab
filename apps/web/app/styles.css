@@ -602,6 +602,6 @@ button.mobile-toggle:not(.monaco-editor *) {
  input:not(.monaco-editor *),select,textarea{font-size:16px}
 }
 @media(prefers-reduced-motion:no-preference){
- html{scroll-behavior:smooth}
+ html:not(.lenis){scroll-behavior:smooth}
  .shell{transition:background-color .24s,color .24s}
 }
