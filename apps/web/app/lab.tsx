@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Play,
@@ -9,6 +9,9 @@ import {
   Zap,
   Terminal,
   Settings2,
+  BookOpen,
+  ExternalLink,
+  RotateCcw,
 } from "lucide-react";
 import {
   AreaChart,
@@ -26,6 +29,11 @@ import {
   type Config,
   type Sample,
 } from "../../../packages/contracts";
+import {
+  PLAYBOOK_LIBRARY,
+  type CaseStudy,
+  type PlaybookLibrary,
+} from "../../../packages/contracts/playbooks/index";
 import { api } from "./state";
 import { Guide } from "./guide";
 import { DatabaseExplorer } from "./database";
@@ -41,15 +49,34 @@ type Props = {
   update: (r?: Run) => void;
   dark: boolean;
   initialTab?: string;
+  activeCase?: CaseStudy;
+  onSelectCase?: (item?: CaseStudy) => void;
 };
 
-export function Lab({ run, runs, update, dark, initialTab }: Props) {
+export function Lab({
+  run,
+  runs,
+  update,
+  dark,
+  initialTab,
+  activeCase,
+  onSelectCase,
+}: Props) {
   const health = useQuery({
     queryKey: ["health"],
     queryFn: () => api<{ live: boolean; reason: string }>("/health"),
     refetchInterval: 15000,
   });
+  const playbooks = useQuery({
+    queryKey: ["playbooks"],
+    queryFn: () =>
+      api<PlaybookLibrary>("/playbooks").catch(() => PLAYBOOK_LIBRARY),
+    staleTime: 60_000,
+  });
   const client = useQueryClient();
+  const [localCase, setLocalCase] = useState<CaseStudy | undefined>(activeCase);
+  const currentCase = onSelectCase ? activeCase : localCase;
+  const selectCase = onSelectCase ?? setLocalCase;
   const [config, set] = useState(run?.config ?? defaults);
   const [tab, show] = useState(initialTab ?? "Architecture");
   useEffect(() => {
@@ -74,6 +101,54 @@ export function Lab({ run, runs, update, dark, initialTab }: Props) {
   const [mobile, narrow] = useState(false);
   const active = busy(run);
   const key = active ? run?.id : undefined;
+  const appliedCaseId = useRef<number | undefined>(undefined);
+  const activeCaseRef = useRef(currentCase);
+  activeCaseRef.current = currentCase;
+  const activeRef = useRef(active);
+  activeRef.current = active;
+  const updateRef = useRef(update);
+  updateRef.current = update;
+  const activeCaseId = currentCase?.id;
+  useEffect(() => {
+    if (activeCaseId === undefined) {
+      appliedCaseId.current = undefined;
+      return;
+    }
+    if (appliedCaseId.current === activeCaseId || activeRef.current) return;
+    const item = activeCaseRef.current;
+    if (!item) return;
+    appliedCaseId.current = activeCaseId;
+    set({ ...defaults, ...item.preset });
+    updateRef.current(undefined);
+    report("");
+  }, [activeCaseId]);
+  const groupedCases = useMemo(() => {
+    const list = playbooks.data?.cases ?? [];
+    const groups = new Map<string, CaseStudy[]>();
+    for (const item of list) {
+      const bucket = groups.get(item.domain) ?? [];
+      bucket.push(item);
+      groups.set(item.domain, bucket);
+    }
+    if (currentCase && !list.some((item) => item.id === currentCase.id)) {
+      const bucket = groups.get(currentCase.domain) ?? [];
+      bucket.push(currentCase);
+      groups.set(currentCase.domain, bucket);
+    }
+    return [...groups.entries()];
+  }, [playbooks.data, currentCase]);
+  function chooseCase(next?: CaseStudy) {
+    if (active || pending) return;
+    if (!next) {
+      appliedCaseId.current = undefined;
+      selectCase(undefined);
+      set(defaults);
+      update(undefined);
+      report("");
+      return;
+    }
+    selectCase(next);
+  }
   useEffect(() => {
     const mq = matchMedia("(max-width: 1070px)");
     const check = () => narrow(mq.matches);
@@ -161,9 +236,11 @@ export function Lab({ run, runs, update, dark, initialTab }: Props) {
     toggle(false);
     expand(false);
   }
+  const paneScroll = architecture && !mobile && !wide ? "" : undefined;
   const controls = (
     <form
       className="controls"
+      data-lenis-prevent={paneScroll}
       onInvalid={(e) => {
         let detail = (e.target as HTMLElement).closest("details");
         while (detail) {
@@ -226,7 +303,7 @@ export function Lab({ run, runs, update, dark, initialTab }: Props) {
     </form>
   );
   const main = (
-    <div className="workspace">
+    <div className="workspace" data-lenis-prevent={paneScroll}>
       {tab === "Local database" ? (
         <DatabaseExplorer />
       ) : tab === "Challenge" ? (
@@ -401,7 +478,7 @@ export function Lab({ run, runs, update, dark, initialTab }: Props) {
     </div>
   );
   const metrics = (
-    <div className="metrics">
+    <div className="metrics" data-lenis-prevent={paneScroll}>
       <h3>
         <Activity />
         {cfg.mode === "simulation" ? "Simulated results" : "Measured results"}
@@ -458,7 +535,11 @@ export function Lab({ run, runs, update, dark, initialTab }: Props) {
       <div>
         <section className="toolbar">
           <div>
-            <h1>Database sharding</h1>
+            <h1>
+              {currentCase
+                ? `${currentCase.company} · ${currentCase.title}`
+                : "Database sharding"}
+            </h1>
             <p>
               {tab === "Local database"
                 ? "Inspect the rows you seeded locally. Live experiments use separate temporary databases."
@@ -466,7 +547,9 @@ export function Lab({ run, runs, update, dark, initialTab }: Props) {
                   ? "Work through the problem at your own pace. Each step saves locally."
                   : tab === "Compare"
                     ? "Compare the same workload before and after changing one setting."
-                    : "Learn how splitting orders across databases changes response times and reliability."}
+                    : currentCase
+                      ? currentCase.summary
+                      : "Learn how splitting orders across databases changes response times and reliability."}
             </p>
           </div>
           <div className="actions">
@@ -497,6 +580,113 @@ export function Lab({ run, runs, update, dark, initialTab }: Props) {
             )}
           </div>
         </section>
+        <section className="lab-scenario" aria-label="Scenario controls">
+          <div className="lab-scenario-control">
+            <span className="lab-scenario-label">
+              <BookOpen size={15} />
+              Scenario
+            </span>
+            <select
+              aria-label="System design scenario"
+              disabled={active || pending}
+              value={currentCase ? String(currentCase.id) : ""}
+              onChange={(e) => {
+                const value = e.target.value;
+                if (!value) {
+                  chooseCase(undefined);
+                  return;
+                }
+                const found = (playbooks.data?.cases ?? []).find(
+                  (c) => String(c.id) === value,
+                );
+                if (found) chooseCase(found);
+              }}
+            >
+              <option value="">Lab 25 · Database sharding</option>
+              {groupedCases.map(([domain, items]) => (
+                <optgroup key={domain} label={domain}>
+                  {items.map((item) => (
+                    <option key={item.id} value={String(item.id)}>
+                      #{String(item.id).padStart(2, "0")} · {item.company} —{" "}
+                      {item.title}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </div>
+          <a href="#Playbooks" className="lab-scenario-link">
+            Browse all 100 playbooks
+          </a>
+        </section>
+        {currentCase && (
+          <details className="lab-case-brief" open>
+            <summary>
+              <span className="lab-case-summary-row">
+                <span className="lab-case-meta">
+                  <strong>{currentCase.company}</strong> · {currentCase.region}{" "}
+                  · {currentCase.domain}
+                </span>
+                <span className="lab-case-tag">
+                  Case #{String(currentCase.id).padStart(2, "0")} ·{" "}
+                  {currentCase.difficulty}
+                </span>
+              </span>
+            </summary>
+            <div className="lab-case-body">
+              <p className="lab-case-summary">{currentCase.summary}</p>
+              <div className="lab-case-grid">
+                <div>
+                  <h4>Pick this when</h4>
+                  <p>{currentCase.pickWhen}</p>
+                </div>
+                <div>
+                  <h4>Architecture concept</h4>
+                  <p>{currentCase.architectureConcept}</p>
+                </div>
+                <div>
+                  <h4>Trade-off</h4>
+                  <p>{currentCase.tradeoff}</p>
+                </div>
+                <div>
+                  <h4>Failure mode to test</h4>
+                  <p>{currentCase.failureMode}</p>
+                </div>
+              </div>
+              <div className="lab-case-footer">
+                <div className="lab-case-metrics">
+                  <span className="lab-case-metrics-label">
+                    Metrics to watch
+                  </span>
+                  <ul className="lab-case-pills">
+                    {currentCase.metricsToWatch.map((metric) => (
+                      <li key={metric}>{metric}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="lab-case-links">
+                  <a
+                    href={currentCase.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="lab-case-source"
+                  >
+                    {currentCase.blogTitle}
+                    <ExternalLink size={14} />
+                  </a>
+                  <button
+                    type="button"
+                    disabled={active || pending}
+                    onClick={() => chooseCase(undefined)}
+                  >
+                    <RotateCcw size={14} />
+                    Reset to Lab 25
+                  </button>
+                </div>
+              </div>
+            </div>
+          </details>
+        )}
         <div className="lab-navigation">
           {["Architecture", "Local database", "Challenge", "Compare"].map(
             (t) => (

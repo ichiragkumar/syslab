@@ -16,5 +16,6 @@
 .database pre{max-height:350px;overflow:auto;font-size:13px}
 .seed-command{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 10px 9px 16px;background:var(--deep);border:1px solid var(--line);border-radius:10px;margin:10px 0;text-align:left;min-width:0}
 .seed-command code{font:500 14px/1.5 var(--font-geist-mono);overflow-wrap:anywhere;color:var(--ink);user-select:all}
+.seed-command span:empty{display:none}
 .seed-command span:not(:empty){position:absolute;right:8px;bottom:90%;background:var(--ink);color:var(--bg);padding:4px 8px;border-radius:5px;font-size:14px}
 @media(max-width:600px){.database table{font-size:13px}.database form label{width:100%}.database form input{width:100%}}

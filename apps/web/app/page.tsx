@@ -10,11 +10,14 @@ import { MotionConfig } from "motion/react";
 import { useLayoutEffect } from "react";
 import { Home } from "./home";
 import { Catalogue } from "./catalogue";
+import { Playbooks } from "./playbooks";
 import type { Run } from "../../../packages/contracts";
+import type { CaseStudy } from "../../../packages/contracts/playbooks";
 import { Lab, Comparison } from "./lab";
 import { api, useStored } from "./state";
+import { useSmoothScroll } from "./smooth-scroll";
 
-const links = ["Catalogue","Playground","History"] as const;
+const links = ["Catalogue", "Playbooks", "Playground", "History"] as const;
 
 export default function Page() {
  const [client]=useState(()=>new QueryClient({defaultOptions:{queries:{retry:1}}}))
@@ -24,6 +27,7 @@ function App(){
  const [page,setPage]=useState("")
  const [theme,setTheme]=useStored("theme","light")
  const [selected,setSelected]=useState<Run>()
+ const [activeCase,setActiveCase]=useState<CaseStudy>()
  const history=useQuery({queryKey:["runs"],queryFn:()=>api<Run[]>("/experiments"),enabled:["Playground","History","Database"].includes(page),refetchInterval:page==="History"?5000:false})
  useLayoutEffect(()=>{
   const update=()=>{
@@ -34,8 +38,8 @@ function App(){
   window.addEventListener("hashchange",update)
   return ()=>window.removeEventListener("hashchange",update)
  },[])
+ useSmoothScroll(page)
  useLayoutEffect(()=>{
-  window.scrollTo({top:0,behavior:"instant"})
   document.querySelector("main")?.focus({preventScroll:true})
  },[page])
  useEffect(()=>{document.documentElement.dataset.theme=theme},[theme])
@@ -47,7 +51,14 @@ function App(){
  <button className="icon" onClick={()=>setTheme(opposite)} aria-label={"Switch to "+opposite+" theme"}>{dark?<Sun/>:<Moon/>}</button>
  </header>
  <main tabIndex={-1} key={page} className="route">
- {page==="Catalogue"?<Catalogue/>:page==="History"?(
+ {page==="Catalogue"?<Catalogue/>:page==="Playbooks"?(
+  <Playbooks
+    onLoadCase={(item) => {
+      setActiveCase(item);
+      window.location.hash = "Playground";
+    }}
+  />
+ ):page==="History"?(
 <div className="narrow">
             <h1>Experiment history</h1>
             <p>Open a saved run or compare two configurations.</p>
@@ -72,8 +83,8 @@ function App(){
             )}
           </div>
         ) : page==="Playground"||page==="Database"?
- <Lab run={selected} update={setSelected} runs={history.data??[]} dark={dark} initialTab={page==="Database"?"Local database":"Architecture"}/>:
- <Home/>}
+ <Lab run={selected} update={setSelected} runs={history.data??[]} dark={dark} initialTab={page==="Database"?"Local database":"Architecture"} activeCase={activeCase} onSelectCase={setActiveCase}/>:
+ <Home dark={dark}/>}
  </main>
  </div>
 }

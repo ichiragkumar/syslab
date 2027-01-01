@@ -4,6 +4,7 @@ import Fastify from "fastify";
 import { z } from "zod";
 import catalogue from "../../packages/contracts/catalogue.json" with { type: "json" };
 import { defaults, type Run } from "../../packages/contracts/index";
+import { PLAYBOOK_LIBRARY } from "../../packages/contracts/playbooks/index";
 import {
   schema,
   validate,
@@ -150,6 +151,7 @@ export async function createApp(
     if (!lab) throw problem("Unknown lab", 404);
     return lab;
   });
+  api.get("/v1/playbooks", async () => PLAYBOOK_LIBRARY);
   function config(body: unknown) {
     try {
       return validate(body);

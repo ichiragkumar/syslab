@@ -128,6 +128,7 @@ export function Topology({
                 <ellipse cy="-27" rx="43" ry="14" opacity=".18" fill={color} />
               </g>
               <text
+                x={x}
                 y="378"
                 fill={broken ? color : "var(--ink)"}
                 fontSize={shards > 4 ? 14 : 16}
@@ -135,7 +136,7 @@ export function Topology({
               >
                 {shards === 1 ? "PostgreSQL" : "Shard " + i}
               </text>
-              <text y="400" fontSize="14" fill={color}>
+              <text x={x} y="400" fontSize="14" fill={color}>
                 {broken
                   ? "Down"
                   : traffic?.[i] !== undefined

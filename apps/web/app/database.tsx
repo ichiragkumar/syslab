@@ -62,7 +62,7 @@ function StoreDetails({data,engine}:{data:Store,engine:Backend}){
  <table><thead><tr><th>Order</th><th>Product</th><th>Total</th><th>Date</th></tr></thead>
  <tbody>{result.orders.map(row=><tr key={row.id}><td>{row.id}</td><td>{row.product}</td><td>${(row.amount/100).toFixed(2)}</td><td>{row.placed}</td></tr>)}</tbody></table>
  <p>This is one measured query against {fmt(result.users)} customers. Caching can affect repeated reads. The timing excludes the plan inspection.</p>
- <details open><summary>Query plan</summary><pre>{result.plan}</pre><p>Look for orders_customer_date. That index groups a customer’s orders by date.</p></details></div>}
+ <details open><summary>Query plan</summary><pre data-lenis-prevent="">{result.plan}</pre><p>Look for orders_customer_date. That index groups a customer’s orders by date.</p></details></div>}
  <details className="db-grow"><summary>{next<=10?'Grow to '+next+'M customers or verify current data':'Verify current data'}</summary>{instructions}</details>
  <p>Experiment runs create separate, temporary databases so failures cannot change these rows.</p>
  </>
