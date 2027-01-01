@@ -1,0 +1,66 @@
+{
+  "name": "systemlab",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@10.15.0",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "next build apps/web --webpack",
+    "setup": "node scripts/assets.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint apps packages services tests scripts",
+    "test": "node --import tsx --test tests/unit.test.ts",
+    "test:integration": "node --import tsx --test tests/integration.test.ts",
+    "test:e2e": "playwright test",
+    "test:benchmark": "node --import tsx --test tests/live.test.ts",
+    "api": "tsx apps/api/main.ts",
+    "postinstall": "node scripts/assets.mjs"
+  },
+  "dependencies": {
+    "next": "16.3.5",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "@tanstack/react-query": "5.90.11",
+    "lucide-react": "0.577.0",
+    "motion": "12.42.2",
+    "recharts": "3.7.0",
+    "geist": "1.7.2",
+    "@monaco-editor/react": "4.7.0",
+    "monaco-editor": "0.57.0",
+    "react-resizable-panels": "4.24.1",
+    "tailwindcss": "4.1.18",
+    "@tailwindcss/postcss": "4.1.18",
+    "fastify": "5.12.3",
+    "pg": "8.16.3",
+    "ioredis": "5.8.2",
+    "drizzle-orm": "0.45.2",
+    "zod": "4.3.6"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "26.4.0",
+    "@types/pg": "8.15.6",
+    "@types/react": "19.2.10",
+    "@types/react-dom": "19.2.3",
+    "tsx": "4.21.0",
+    "esbuild": "0.27.2",
+    "@playwright/test": "1.62.1",
+    "eslint": "9.39.2",
+    "typescript-eslint": "8.53.0",
+    "prettier": "3.7.4",
+    "turbo": "2.10.12"
+  },
+  "overrides": {
+    "brace-expansion@^1": "1.1.21",
+    "brace-expansion@^2": "2.1.4",
+    "fast-uri@^4": "4.1.4",
+    "ajv@^6": "6.15.0",
+    "postcss@^8.5": "8.5.32",
+    "react-is@^19": "19.2.8",
+    "immer@^11": "11.1.3"
+  }
+}

@@ -1,0 +1,4 @@
+# Lab contract v1
+Register a stable numeric ID and version, objectives, prerequisites and availability. Supply a schema with explicit resource bounds, deterministic dataset and workload functions, preflight, a cancellable execution function, verification and cleanup. Emit partial run snapshots with optional samples and human-readable logs. Store units alongside metric definitions. New modes require an explicit label and must never substitute for another mode after failure.
+## Lifecycle
+Validate before provisioning. Seed before warm-up. Capture only the measured interval in comparable distributions. Verify committed state independently after recovery. Release resources on all exits. Make cleanup repeatable and namespace all mutable resources by run ID. Test configuration rejection, deterministic replay, cancellation, isolation and failure recovery before publication.

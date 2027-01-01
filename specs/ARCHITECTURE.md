@@ -1,0 +1,6 @@
+# Architecture
+The Next client talks to Fastify via same-origin /v1. Shared strict contracts describe configurations and incremental result snapshots. The API validates a bounded request, allocates an opaque ID and permits one experiment at a time on the local machine. A trial resets its environment, streams cumulative snapshots and preserves the last state for reconnect and audit. Cancellation propagates through AbortSignal.
+## Boundaries
+The simulator has no dependency on Docker. The trusted local runner controls only run-scoped containers. The commerce API executes known queries on synthetic data. A restricted expression interpreter checks submitted routing logic separately from request handlers. The platform store must survive lab cleanup. Local persistence can use a file database, with PostgreSQL for a provisioned platform.
+## Remote evolution
+Use BullMQ with private Redis for leased jobs and PostgreSQL for durable transitions. Require authenticated owners, quotas, per-tenant isolation and dedicated sandbox hosts before remote access. Push OpenTelemetry spans from the runner and commerce service to a private collector. Measure per-run resource costs independently of control-plane services.

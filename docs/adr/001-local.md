@@ -1,0 +1,2 @@
+# 001 • Local execution
+Accepted. Keep persistent history outside transient Compose projects. Default to one active run. Limit the lab to first-party workload scripts and private destinations. Authenticate remote tenants and isolate compute before expanding concurrency. Evaluate only a small arithmetic language in a separate process for the router. Arbitrary TypeScript requires a stronger sandbox.

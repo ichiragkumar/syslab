@@ -1,0 +1,1452 @@
+[
+  {
+    "id": 1,
+    "title": "Client-server architecture",
+    "module": "Engineering fundamentals",
+    "difficulty": "Beginner",
+    "prerequisites": [],
+    "objective": "Trace a request across the client and server boundary",
+    "exercise": "Define an order lookup interface and implement both ends",
+    "failure": "Stop the server during a request",
+    "evidence": "Match client outcomes to server request IDs and identify unanswered calls",
+    "status": "PLANNED"
+  },
+  {
+    "id": 2,
+    "title": "HTTP and HTTPS",
+    "module": "Engineering fundamentals",
+    "difficulty": "Beginner",
+    "prerequisites": [
+      1
+    ],
+    "objective": "Separate connection setup from response time",
+    "exercise": "Compare plain HTTP and TLS on an isolated catalogue service using fresh and reused connections",
+    "failure": "Expire the local test certificate",
+    "evidence": "Distinguish handshake failures from HTTP errors and compare timings",
+    "status": "PLANNED"
+  },
+  {
+    "id": 3,
+    "title": "REST APIs",
+    "module": "Engineering fundamentals",
+    "difficulty": "Beginner",
+    "prerequisites": [
+      2
+    ],
+    "objective": "Choose resource identities, status codes and retry semantics",
+    "exercise": "Implement cart creation, item replacement and conditional updates using version tags",
+    "failure": "Submit an update from a stale cart view",
+    "evidence": "Show the conflict response and prove the newer cart survived",
+    "status": "PLANNED"
+  },
+  {
+    "id": 4,
+    "title": "RPC and gRPC",
+    "module": "Engineering fundamentals",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      3
+    ],
+    "objective": "Explain how a typed contract changes service calls",
+    "exercise": "Adapt inventory lookup to a protobuf service and propagate caller deadlines",
+    "failure": "Delay the downstream inventory response beyond the deadline",
+    "evidence": "Compare serialization size, deadline errors and abandoned work",
+    "status": "PLANNED"
+  },
+  {
+    "id": 5,
+    "title": "WebSockets and Server-Sent Events",
+    "module": "Engineering fundamentals",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      2
+    ],
+    "objective": "Choose a transport for one-way updates and interactive traffic",
+    "exercise": "Implement order status subscriptions using both transports and a sequence cursor",
+    "failure": "Disconnect a subscriber during dispatch",
+    "evidence": "Compare reconnect gaps, duplicate event IDs and bytes per update",
+    "status": "PLANNED"
+  },
+  {
+    "id": 6,
+    "title": "DNS resolution",
+    "module": "Engineering fundamentals",
+    "difficulty": "Beginner",
+    "prerequisites": [
+      1
+    ],
+    "objective": "Explain how name resolution affects service discovery",
+    "exercise": "Resolve a lab host through a local caching resolver and vary record lifetime",
+    "failure": "Rotate the service address while a record remains cached",
+    "evidence": "Plot addresses returned and time until clients reach the new service",
+    "status": "PLANNED"
+  },
+  {
+    "id": 7,
+    "title": "TCP and UDP",
+    "module": "Engineering fundamentals",
+    "difficulty": "Beginner",
+    "prerequisites": [
+      1
+    ],
+    "objective": "Distinguish reliable delivery from application-level ordering",
+    "exercise": "Send numbered synthetic sensor readings over separate TCP and UDP adapters",
+    "failure": "Introduce packet loss in the private network",
+    "evidence": "Compare missing and delayed readings by sequence number",
+    "status": "PLANNED"
+  },
+  {
+    "id": 8,
+    "title": "Reverse proxies",
+    "module": "Engineering fundamentals",
+    "difficulty": "Beginner",
+    "prerequisites": [
+      2,
+      6
+    ],
+    "objective": "Explain where routing, buffering and timeouts occur",
+    "exercise": "Route catalogue and checkout requests by path through a reverse proxy",
+    "failure": "Stall checkout while catalogue traffic continues",
+    "evidence": "Correlate upstream times, proxy errors and unaffected catalogue responses",
+    "status": "PLANNED"
+  },
+  {
+    "id": 9,
+    "title": "Latency versus throughput",
+    "module": "Engineering fundamentals",
+    "difficulty": "Beginner",
+    "prerequisites": [
+      1
+    ],
+    "objective": "Locate saturation and explain tail latency",
+    "exercise": "Sweep offered arrival rates against one server with a fixed concurrency cap",
+    "failure": "Drive demand above service capacity",
+    "evidence": "Plot offered and completed rates, dropped iterations and p99 latency",
+    "status": "PLANNED"
+  },
+  {
+    "id": 10,
+    "title": "Concurrent and parallel processing",
+    "module": "Engineering fundamentals",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      9
+    ],
+    "objective": "Separate overlapping I/O from parallel CPU work",
+    "exercise": "Implement a bounded worker pool for image metadata and compare I/O and CPU tasks",
+    "failure": "Submit a burst beyond queue capacity",
+    "evidence": "Compare elapsed time, event loop delay, CPU and rejected jobs",
+    "status": "PLANNED"
+  },
+  {
+    "id": 11,
+    "title": "SQL versus NoSQL",
+    "module": "Databases and storage",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      3
+    ],
+    "objective": "Select a data model for catalogue access patterns",
+    "exercise": "Implement a product repository using relational tables and a document store",
+    "failure": "Change a shared category during concurrent product edits",
+    "evidence": "Compare reads per lookup, write fan-out and inconsistent category names",
+    "status": "PLANNED"
+  },
+  {
+    "id": 12,
+    "title": "Database indexing",
+    "module": "Databases and storage",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      9,
+      11
+    ],
+    "objective": "Determine when a secondary index pays for itself",
+    "exercise": "Add a customer and date index to order history and replay reads and inserts",
+    "failure": "Query a customer owning most orders",
+    "evidence": "Compare scan plans, buffer reads, write latency and index size",
+    "status": "PLANNED"
+  },
+  {
+    "id": 13,
+    "title": "B-tree and hash indexes",
+    "module": "Databases and storage",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      12
+    ],
+    "objective": "Match an index to equality and range predicates",
+    "exercise": "Build separate PostgreSQL B-tree and hash indexes on the same synthetic key",
+    "failure": "Replace equality filters with range scans",
+    "evidence": "Record chosen operators, index footprint and buffers touched",
+    "status": "PLANNED"
+  },
+  {
+    "id": 14,
+    "title": "Query optimisation and execution plans",
+    "module": "Databases and storage",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      12
+    ],
+    "objective": "Relate planner estimates to actual execution",
+    "exercise": "Compare query shapes for customers with recent orders using EXPLAIN ANALYZE and BUFFERS",
+    "failure": "Load skewed data without refreshing statistics",
+    "evidence": "Identify estimate errors and compare plans before and after ANALYZE",
+    "status": "PLANNED"
+  },
+  {
+    "id": 15,
+    "title": "ACID transactions",
+    "module": "Databases and storage",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      11
+    ],
+    "objective": "Identify which writes must commit together",
+    "exercise": "Wrap order creation and stock reservation in a single database transaction",
+    "failure": "Abort after reserving stock but before writing the order",
+    "evidence": "Reconcile order lines with inventory deltas after rollback and retry",
+    "status": "PLANNED"
+  },
+  {
+    "id": 16,
+    "title": "Transaction isolation levels",
+    "module": "Databases and storage",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      15
+    ],
+    "objective": "Predict which anomalies isolation levels permit",
+    "exercise": "Coordinate two checkout sessions reading and updating the same availability rule",
+    "failure": "Interleave reads before both sessions write",
+    "evidence": "Record final state, serialization failures and retries at each isolation level",
+    "status": "PLANNED"
+  },
+  {
+    "id": 17,
+    "title": "Database locks and deadlocks",
+    "module": "Databases and storage",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      16
+    ],
+    "objective": "Explain wait graphs and consistent lock ordering",
+    "exercise": "Implement transfers between inventory bins and record lock waits",
+    "failure": "Acquire two bins in opposite order from concurrent sessions",
+    "evidence": "Reconstruct the deadlock and verify totals after ordered retries",
+    "status": "PLANNED"
+  },
+  {
+    "id": 18,
+    "title": "Optimistic versus pessimistic locking",
+    "module": "Databases and storage",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      17
+    ],
+    "objective": "Choose a locking strategy for competing writes",
+    "exercise": "Implement version checks and row locks behind a reservation strategy interface",
+    "failure": "Concentrate purchases on a single remaining item",
+    "evidence": "Compare retries, lock wait, throughput and oversells",
+    "status": "PLANNED"
+  },
+  {
+    "id": 19,
+    "title": "Database connection pooling",
+    "module": "Databases and storage",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      9,
+      11
+    ],
+    "objective": "Size a bounded pool against database capacity",
+    "exercise": "Vary pool limits while holding query time and offered rate constant",
+    "failure": "Hold connections until waiting requests expire",
+    "evidence": "Separate acquisition wait from query duration and count active sessions",
+    "status": "PLANNED"
+  },
+  {
+    "id": 20,
+    "title": "Normalisation and denormalisation",
+    "module": "Databases and storage",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      11,
+      15
+    ],
+    "objective": "Evaluate duplicated data against join cost",
+    "exercise": "Build normalised and materialised customer order summaries",
+    "failure": "Interrupt summary refresh after a refund",
+    "evidence": "Compare read cost, summary drift and rebuild time",
+    "status": "PLANNED"
+  },
+  {
+    "id": 21,
+    "title": "Horizontal versus vertical scaling",
+    "module": "Database scaling",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      9,
+      19
+    ],
+    "objective": "Explain how resource allocation changes scaling efficiency",
+    "exercise": "Compare larger workers with more workers under the same total CPU budget",
+    "failure": "Saturate a shared database while adding workers",
+    "evidence": "Report successful requests per CPU second, queue time and database pressure",
+    "status": "PLANNED"
+  },
+  {
+    "id": 22,
+    "title": "Range-based table partitioning",
+    "module": "Database scaling",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      14
+    ],
+    "objective": "Recognise date pruning and retention costs",
+    "exercise": "Partition orders by month and compare bounded date queries with an unpartitioned table",
+    "failure": "Insert an order beyond the last partition boundary",
+    "evidence": "Identify scanned partitions, missing range handling and retention time",
+    "status": "PLANNED"
+  },
+  {
+    "id": 23,
+    "title": "Hash-based table partitioning",
+    "module": "Database scaling",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      14
+    ],
+    "objective": "Explain hash routing inside one database",
+    "exercise": "Partition orders by customer hash and compare point queries with date reports",
+    "failure": "Run a report without the partition key",
+    "evidence": "Compare partition counts, row skew and query plans",
+    "status": "PLANNED"
+  },
+  {
+    "id": 24,
+    "title": "List-based table partitioning",
+    "module": "Database scaling",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      14
+    ],
+    "objective": "Choose explicit partition groups for categorical data",
+    "exercise": "Group shipments by delivery region and implement a default partition",
+    "failure": "Introduce an unknown delivery region",
+    "evidence": "Verify default placement, pruning and row counts after reassignment",
+    "status": "PLANNED"
+  },
+  {
+    "id": 25,
+    "title": "Database sharding",
+    "module": "Database scaling",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      14,
+      19
+    ],
+    "objective": "Distinguish physical shard routing from partition pruning and quantify fan-out",
+    "exercise": "Implement a customer-to-shard router and replay seeded order reads and writes on one and multiple PostgreSQL instances",
+    "failure": "Take one shard offline during hotspot traffic and restore it",
+    "evidence": "Compare per-shard load, p95, goodput, resource use and recovered order IDs against the baseline",
+    "status": "IN PROGRESS"
+  },
+  {
+    "id": 26,
+    "title": "Consistent hashing",
+    "module": "Database scaling",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      25
+    ],
+    "objective": "Quantify key movement when membership changes",
+    "exercise": "Implement a ring with virtual nodes and compare it to modulo routing",
+    "failure": "Remove a node while retaining the same customer keys",
+    "evidence": "Measure remapped key fraction and largest node share",
+    "status": "PLANNED"
+  },
+  {
+    "id": 27,
+    "title": "Shard routing",
+    "module": "Database scaling",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      25
+    ],
+    "objective": "Select a routing policy for point and scatter queries",
+    "exercise": "Implement a versioned customer directory and merge ordered shard pages",
+    "failure": "Use a stale route during customer migration",
+    "evidence": "Detect missing or repeated order IDs and quantify extra round trips",
+    "status": "PLANNED"
+  },
+  {
+    "id": 28,
+    "title": "Hot shards and rebalancing",
+    "module": "Database scaling",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      26,
+      27
+    ],
+    "objective": "Choose when moving data improves tail latency",
+    "exercise": "Split a busy tenant range and track migration progress under writes",
+    "failure": "Interrupt the copy before routing cutover",
+    "evidence": "Compare skew, copy cost and checksums before and after resume",
+    "status": "PLANNED"
+  },
+  {
+    "id": 29,
+    "title": "Primary-replica replication",
+    "module": "Database scaling",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      15,
+      19
+    ],
+    "objective": "Explain read freshness under asynchronous replication",
+    "exercise": "Send writes to a primary and route reads by freshness requirement",
+    "failure": "Pause replay after a successful order write",
+    "evidence": "Measure replay lag, stale reads and time to read the new order",
+    "status": "PLANNED"
+  },
+  {
+    "id": 30,
+    "title": "Multi-region database replication",
+    "module": "Database scaling",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      29
+    ],
+    "objective": "Relate regional latency and failover to data loss",
+    "exercise": "Compare synchronous and asynchronous commits across emulated regions",
+    "failure": "Isolate the primary region after acknowledged writes",
+    "evidence": "Calculate recovery time and missing acknowledged commits after controlled promotion",
+    "status": "PLANNED"
+  },
+  {
+    "id": 31,
+    "title": "In-memory caching",
+    "module": "Caching",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      9
+    ],
+    "objective": "Estimate the benefit and limits of process-local reuse",
+    "exercise": "Implement a bounded product cache with expiry and compare repeated reads",
+    "failure": "Restart one application instance during a hot workload",
+    "evidence": "Measure cold misses, heap use and latency by instance",
+    "status": "PLANNED"
+  },
+  {
+    "id": 32,
+    "title": "Distributed caching",
+    "module": "Caching",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      31
+    ],
+    "objective": "Determine when a shared Redis cache justifies a network hop",
+    "exercise": "Share catalogue entries across two application instances and compare with local caching",
+    "failure": "Disconnect Redis under a mixed workload",
+    "evidence": "Track hit ratio, fallback queries, p99 and response correctness",
+    "status": "PLANNED"
+  },
+  {
+    "id": 33,
+    "title": "Multi-level caching",
+    "module": "Caching",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      32
+    ],
+    "objective": "Explain how independent cache layers interact",
+    "exercise": "Implement local and shared tiers with different lifetimes",
+    "failure": "Evict a shared key while one local copy remains",
+    "evidence": "Trace per-tier hits, stale responses and total database calls",
+    "status": "PLANNED"
+  },
+  {
+    "id": 34,
+    "title": "Cache-aside pattern",
+    "module": "Caching",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      32
+    ],
+    "objective": "Separate authoritative reads from cache population",
+    "exercise": "Add a cache-aside repository decorator to order history",
+    "failure": "Fail the cache write after a successful database read",
+    "evidence": "Verify returned data and count repeated origin reads",
+    "status": "PLANNED"
+  },
+  {
+    "id": 35,
+    "title": "Read-through and write-through caching",
+    "module": "Caching",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      34
+    ],
+    "objective": "Choose where cache loading and updates belong",
+    "exercise": "Implement a cache adapter with explicit load and synchronous write policies",
+    "failure": "Interrupt one leg of a two-store update",
+    "evidence": "Compare acknowledged writes, stale reads and repair latency",
+    "status": "PLANNED"
+  },
+  {
+    "id": 36,
+    "title": "Write-behind caching",
+    "module": "Caching",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      35
+    ],
+    "objective": "Explain the durability cost of deferred persistence",
+    "exercise": "Buffer catalogue edits and flush ordered batches to PostgreSQL",
+    "failure": "Crash the flusher after acknowledgement",
+    "evidence": "Reconcile accepted versions against durable rows and replayed updates",
+    "status": "PLANNED"
+  },
+  {
+    "id": 37,
+    "title": "LRU and LFU eviction policies",
+    "module": "Caching",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      31
+    ],
+    "objective": "Match eviction strategy to locality",
+    "exercise": "Implement interchangeable eviction policies with equal entry budgets",
+    "failure": "Shift traffic from a stable hot set to a new one",
+    "evidence": "Compare hit curves, evictions and adaptation time",
+    "status": "PLANNED"
+  },
+  {
+    "id": 38,
+    "title": "Cache invalidation",
+    "module": "Caching",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      34,
+      15
+    ],
+    "objective": "Reason about races between reads and writes",
+    "exercise": "Compare TTL expiry with invalidation after an order update commits",
+    "failure": "Delay an older cache fill until after invalidation",
+    "evidence": "Count stale versions and bound their lifetime",
+    "status": "PLANNED"
+  },
+  {
+    "id": 39,
+    "title": "Cache stampede and cache penetration",
+    "module": "Caching",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      34
+    ],
+    "objective": "Limit origin amplification on missing keys",
+    "exercise": "Implement request coalescing and bounded negative caching",
+    "failure": "Expire a popular product while requesting many absent IDs",
+    "evidence": "Compare origin queries per key, waiters and false misses",
+    "status": "PLANNED"
+  },
+  {
+    "id": 40,
+    "title": "Distributed cache consistency",
+    "module": "Caching",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      33,
+      38
+    ],
+    "objective": "Specify freshness guarantees across application nodes",
+    "exercise": "Attach versions to cached responses and enforce a minimum version per session",
+    "failure": "Delay an invalidation on one subscriber",
+    "evidence": "Count read-your-writes violations, bypasses and extra latency",
+    "status": "PLANNED"
+  },
+  {
+    "id": 41,
+    "title": "CAP theorem",
+    "module": "Distributed systems",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      29
+    ],
+    "objective": "Identify which operations remain available during a partition",
+    "exercise": "Model two replicated inventory nodes with reject and accept policies",
+    "failure": "Cut the link while both sides sell the same stock",
+    "evidence": "Compare unavailable requests and conflicting accepted histories",
+    "status": "PLANNED"
+  },
+  {
+    "id": 42,
+    "title": "Strong and eventual consistency",
+    "module": "Distributed systems",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      41
+    ],
+    "objective": "Choose a consistency guarantee per operation",
+    "exercise": "Route checkout and catalogue reads under different freshness contracts",
+    "failure": "Delay propagation of a price change",
+    "evidence": "Measure stale windows, blocked reads and checkout price mismatches",
+    "status": "PLANNED"
+  },
+  {
+    "id": 43,
+    "title": "Quorum-based systems",
+    "module": "Distributed systems",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      41
+    ],
+    "objective": "Relate quorum overlap to observed versions",
+    "exercise": "Implement configurable read and write acknowledgements on three model replicas",
+    "failure": "Delay one write and isolate a different replica",
+    "evidence": "Record overlap, returned versions and operations unable to reach quorum",
+    "status": "PLANNED"
+  },
+  {
+    "id": 44,
+    "title": "Consensus and Raft",
+    "module": "Distributed systems",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      43
+    ],
+    "objective": "Distinguish log replication from committed state",
+    "exercise": "Implement a model follower handling terms, log matching and commit indexes",
+    "failure": "Partition a leader before its latest entry reaches a majority",
+    "evidence": "Compare committed prefixes and discarded uncommitted entries",
+    "status": "PLANNED"
+  },
+  {
+    "id": 45,
+    "title": "Leader election",
+    "module": "Distributed systems",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      44
+    ],
+    "objective": "Explain term changes and election timeouts",
+    "exercise": "Implement candidate voting and randomised deadlines in a deterministic model",
+    "failure": "Trigger simultaneous candidacies and delayed heartbeats",
+    "evidence": "Plot election rounds, unavailable time and leaders per term",
+    "status": "PLANNED"
+  },
+  {
+    "id": 46,
+    "title": "Distributed locks and fencing tokens",
+    "module": "Distributed systems",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      17,
+      45
+    ],
+    "objective": "Prevent a paused lock holder from overwriting newer state",
+    "exercise": "Enforce monotonically increasing tokens at the inventory store",
+    "failure": "Resume an expired writer after a successor commits",
+    "evidence": "Show rejected stale attempts and the final accepted version",
+    "status": "PLANNED"
+  },
+  {
+    "id": 47,
+    "title": "Distributed transactions",
+    "module": "Distributed systems",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      15,
+      41
+    ],
+    "objective": "Explain the cost of atomic commitment across participants",
+    "exercise": "Implement a two-phase commit coordinator with a durable decision record",
+    "failure": "Crash the coordinator after all participants prepare",
+    "evidence": "Measure blocking time and verify unanimous recovery decisions",
+    "status": "PLANNED"
+  },
+  {
+    "id": 48,
+    "title": "Saga pattern",
+    "module": "Distributed systems",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      47
+    ],
+    "objective": "Design compensations for a partial checkout",
+    "exercise": "Orchestrate reservation, synthetic charge and dispatch with persisted transitions",
+    "failure": "Reject dispatch after capture and retry compensation",
+    "evidence": "Reconcile released stock, reversal count and terminal order state",
+    "status": "PLANNED"
+  },
+  {
+    "id": 49,
+    "title": "Transactional outbox",
+    "module": "Distributed systems",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      15
+    ],
+    "objective": "Remove the gap between database commit and event publication",
+    "exercise": "Commit an order and outbox row together and build a retryable relay",
+    "failure": "Stop the relay after publish but before marking delivery",
+    "evidence": "Compare committed IDs, duplicate deliveries and distinct consumer effects",
+    "status": "PLANNED"
+  },
+  {
+    "id": 50,
+    "title": "Clock synchronisation and logical clocks",
+    "module": "Distributed systems",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      10
+    ],
+    "objective": "Distinguish timestamp order from causality",
+    "exercise": "Implement Lamport and vector clocks for order events",
+    "failure": "Skew a node clock and deliver related messages late",
+    "evidence": "Classify causal and concurrent pairs against the known event graph",
+    "status": "PLANNED"
+  },
+  {
+    "id": 51,
+    "title": "Load balancing algorithms",
+    "module": "Infrastructure and reliability",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      8,
+      9
+    ],
+    "objective": "Choose a routing strategy under uneven service times",
+    "exercise": "Implement round-robin and least-connections policies for a server pool",
+    "failure": "Slow one backend while keeping offered load constant",
+    "evidence": "Compare per-node requests, active connections and tail latency",
+    "status": "PLANNED"
+  },
+  {
+    "id": 52,
+    "title": "Horizontal application scaling",
+    "module": "Infrastructure and reliability",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      21,
+      51
+    ],
+    "objective": "Identify limits to scaling stateless replicas",
+    "exercise": "Scale a shared catalogue service from one to several replicas",
+    "failure": "Remove a replica holding local session state",
+    "evidence": "Compare throughput, lost sessions and downstream connection use",
+    "status": "PLANNED"
+  },
+  {
+    "id": 53,
+    "title": "API gateways",
+    "module": "Infrastructure and reliability",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      8,
+      3
+    ],
+    "objective": "Design a consistent public boundary across services",
+    "exercise": "Route order and catalogue calls through shared request policy middleware",
+    "failure": "Make one upstream return malformed responses",
+    "evidence": "Trace error translation, request IDs and gateway latency overhead",
+    "status": "PLANNED"
+  },
+  {
+    "id": 54,
+    "title": "Rate limiting algorithms",
+    "module": "Infrastructure and reliability",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      9,
+      53
+    ],
+    "objective": "Choose a burst allowance and fairness policy",
+    "exercise": "Implement token bucket and sliding window strategies per synthetic tenant",
+    "failure": "Synchronise bursts across a window boundary",
+    "evidence": "Compare admitted traffic, rejected calls and per-tenant fairness",
+    "status": "PLANNED"
+  },
+  {
+    "id": 55,
+    "title": "Circuit breakers",
+    "module": "Infrastructure and reliability",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      4,
+      9
+    ],
+    "objective": "Choose closed, open and half-open transitions",
+    "exercise": "Wrap an inventory client in a stateful failure policy",
+    "failure": "Delay replies until the breaker trips and then restore service",
+    "evidence": "Plot state changes, suppressed calls and successful probes",
+    "status": "PLANNED"
+  },
+  {
+    "id": 56,
+    "title": "Retries, timeouts and exponential backoff",
+    "module": "Infrastructure and reliability",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      4,
+      9
+    ],
+    "objective": "Keep retries within an end-to-end deadline",
+    "exercise": "Compare immediate retries with bounded exponential backoff and jitter",
+    "failure": "Return transient errors to many clients simultaneously",
+    "evidence": "Measure calls per logical operation, completion rate and deadline overruns",
+    "status": "PLANNED"
+  },
+  {
+    "id": 57,
+    "title": "Health checks and failure detection",
+    "module": "Infrastructure and reliability",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      51
+    ],
+    "objective": "Separate readiness from liveness",
+    "exercise": "Add startup, readiness and liveness probes with distinct dependencies",
+    "failure": "Temporarily block database access during startup",
+    "evidence": "Count incorrect routing decisions, restarts and time to readiness",
+    "status": "PLANNED"
+  },
+  {
+    "id": 58,
+    "title": "Chaos engineering",
+    "module": "Infrastructure and reliability",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      57,
+      56
+    ],
+    "objective": "Define a steady-state hypothesis and a bounded fault",
+    "exercise": "Schedule a reversible lab network delay with automatic rollback",
+    "failure": "Cancel the run while the fault is active",
+    "evidence": "Verify fault removal, recovery duration and data integrity",
+    "status": "PLANNED"
+  },
+  {
+    "id": 59,
+    "title": "Distributed tracing and observability",
+    "module": "Infrastructure and reliability",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      4,
+      9
+    ],
+    "objective": "Locate slow work across service boundaries",
+    "exercise": "Propagate trace context through gateway, checkout and database operations",
+    "failure": "Inject delay into one downstream query",
+    "evidence": "Reconstruct the critical path and reconcile span timing with client latency",
+    "status": "PLANNED"
+  },
+  {
+    "id": 60,
+    "title": "Disaster recovery and failover",
+    "module": "Infrastructure and reliability",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      29,
+      57
+    ],
+    "objective": "Estimate recovery time and tolerated data loss",
+    "exercise": "Restore a backup into a disposable database and replay archived changes",
+    "failure": "Interrupt the primary during active checkout",
+    "evidence": "Compare restored IDs with acknowledged writes and record service restoration time",
+    "status": "PLANNED"
+  },
+  {
+    "id": 61,
+    "title": "Message queues",
+    "module": "Messaging and event-driven architecture",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      10,
+      56
+    ],
+    "objective": "Separate acceptance rate from completion capacity",
+    "exercise": "Enqueue notification jobs in BullMQ and vary worker concurrency",
+    "failure": "Pause workers during a traffic burst",
+    "evidence": "Measure queue age, depth, completed jobs and drain time",
+    "status": "PLANNED"
+  },
+  {
+    "id": 62,
+    "title": "Publish-subscribe architecture",
+    "module": "Messaging and event-driven architecture",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      61
+    ],
+    "objective": "Distinguish independent subscriptions from competing workers",
+    "exercise": "Publish completed orders to analytics and notification subscribers",
+    "failure": "Disconnect one subscriber while the other stays online",
+    "evidence": "Compare per-subscriber delivery counts and replay gaps",
+    "status": "PLANNED"
+  },
+  {
+    "id": 63,
+    "title": "Event-driven microservices",
+    "module": "Messaging and event-driven architecture",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      49,
+      62
+    ],
+    "objective": "Design event contracts between independent owners",
+    "exercise": "Publish versioned fulfilment facts and implement a backwards-compatible projection",
+    "failure": "Deploy a producer adding an optional field before consumers update",
+    "evidence": "Compare projection completeness, parsing errors and event age",
+    "status": "PLANNED"
+  },
+  {
+    "id": 64,
+    "title": "Kafka topics and partitions",
+    "module": "Messaging and event-driven architecture",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      62
+    ],
+    "objective": "Choose a message key for locality and parallelism",
+    "exercise": "Partition checkout events by customer and compare random distribution",
+    "failure": "Concentrate most messages on one key",
+    "evidence": "Check per-key sequence and per-partition throughput",
+    "status": "PLANNED"
+  },
+  {
+    "id": 65,
+    "title": "Consumer groups and offsets",
+    "module": "Messaging and event-driven architecture",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      64
+    ],
+    "objective": "Explain ownership changes and offset commits",
+    "exercise": "Vary group size relative to partition count and persist progress",
+    "failure": "Terminate a consumer before offset commit",
+    "evidence": "Track reassignments, replayed offsets, lag and idle consumers",
+    "status": "PLANNED"
+  },
+  {
+    "id": 66,
+    "title": "At-least-once and at-most-once delivery",
+    "module": "Messaging and event-driven architecture",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      61
+    ],
+    "objective": "Explain the trade-off between omissions and duplicates",
+    "exercise": "Move acknowledgements before and after processing in separate trials",
+    "failure": "Crash a worker between acknowledgement and effect",
+    "evidence": "Compare lost and repeated effects against published IDs",
+    "status": "PLANNED"
+  },
+  {
+    "id": 67,
+    "title": "Effectively-once processing",
+    "module": "Messaging and event-driven architecture",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      49,
+      66
+    ],
+    "objective": "Make repeat delivery safe at the business boundary",
+    "exercise": "Record a processed event ID and stock adjustment atomically",
+    "failure": "Redeliver a batch after a lost acknowledgement",
+    "evidence": "Reconcile unique effects, duplicate skips and final stock",
+    "status": "PLANNED"
+  },
+  {
+    "id": 68,
+    "title": "Dead-letter queues",
+    "module": "Messaging and event-driven architecture",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      61,
+      56
+    ],
+    "objective": "Isolate permanent failures from retriable jobs",
+    "exercise": "Classify errors, cap attempts and implement audited replay",
+    "failure": "Insert one malformed event among valid jobs",
+    "evidence": "Verify healthy throughput, quarantine reason and a single repaired effect",
+    "status": "PLANNED"
+  },
+  {
+    "id": 69,
+    "title": "Event sourcing",
+    "module": "Messaging and event-driven architecture",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      49,
+      50
+    ],
+    "objective": "Rebuild domain state from a durable event history",
+    "exercise": "Implement an order aggregate with expected versions and snapshots",
+    "failure": "Append two edits against one stream version",
+    "evidence": "Compare replay with snapshot recovery and inspect rejected conflicts",
+    "status": "PLANNED"
+  },
+  {
+    "id": 70,
+    "title": "CQRS",
+    "module": "Messaging and event-driven architecture",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      69
+    ],
+    "objective": "Separate write validation from read projections",
+    "exercise": "Build order summaries from an event log with resumable checkpoints",
+    "failure": "Stop a projector while commands continue",
+    "evidence": "Measure projection lag and compare rebuilt summaries to the write model",
+    "status": "PLANNED"
+  },
+  {
+    "id": 71,
+    "title": "PostgreSQL full-text search",
+    "module": "Search and recommendations",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      12
+    ],
+    "objective": "Compare lexical matching with substring scans",
+    "exercise": "Build weighted document vectors and a GIN index for product search",
+    "failure": "Add vocabulary with multiple word forms and stop words",
+    "evidence": "Compare result relevance, query plans and index bytes",
+    "status": "PLANNED"
+  },
+  {
+    "id": 72,
+    "title": "Inverted indexes",
+    "module": "Search and recommendations",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      71
+    ],
+    "objective": "Explain term dictionaries and posting lists",
+    "exercise": "Build a tokenizer and intersect postings for multi-term product queries",
+    "failure": "Delete a product while serving an old postings segment",
+    "evidence": "Measure stale matches, posting lengths and query latency",
+    "status": "PLANNED"
+  },
+  {
+    "id": 73,
+    "title": "Distributed search engines",
+    "module": "Search and recommendations",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      72,
+      25
+    ],
+    "objective": "Evaluate shard fan-out and index refresh delay",
+    "exercise": "Index the seeded catalogue into OpenSearch and compare with PostgreSQL",
+    "failure": "Make one search shard unavailable during queries",
+    "evidence": "Track partial responses, top-k overlap, refresh lag and resource use",
+    "status": "PLANNED"
+  },
+  {
+    "id": 74,
+    "title": "Autocomplete and prefix search",
+    "module": "Search and recommendations",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      72
+    ],
+    "objective": "Balance suggestion latency against index growth",
+    "exercise": "Implement prefix lookup and bounded top suggestions",
+    "failure": "Submit one-character prefixes shared by thousands of products",
+    "evidence": "Compare candidate counts, p95 and storage by prefix length",
+    "status": "PLANNED"
+  },
+  {
+    "id": 75,
+    "title": "Fuzzy search and typo tolerance",
+    "module": "Search and recommendations",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      72
+    ],
+    "objective": "Choose a tolerance that preserves relevance",
+    "exercise": "Implement edit-distance reranking on a bounded candidate set",
+    "failure": "Introduce transpositions and ambiguous short words",
+    "evidence": "Measure corrected-query recall, false matches and CPU",
+    "status": "PLANNED"
+  },
+  {
+    "id": 76,
+    "title": "Search relevance and ranking",
+    "module": "Search and recommendations",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      71,
+      75
+    ],
+    "objective": "Choose ranking weights using held-out judgements",
+    "exercise": "Combine title, category and description scores for labelled queries",
+    "failure": "Overweight a common term on a skewed catalogue",
+    "evidence": "Compare NDCG and precision at fixed cutoffs on unseen queries",
+    "status": "PLANNED"
+  },
+  {
+    "id": 77,
+    "title": "Content-based recommendations",
+    "module": "Search and recommendations",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      76
+    ],
+    "objective": "Recommend similar products from item attributes",
+    "exercise": "Build weighted category and tag vectors and rank neighbours",
+    "failure": "Add a new item with sparse metadata",
+    "evidence": "Compare top-k precision, coverage and cold-item recall",
+    "status": "PLANNED"
+  },
+  {
+    "id": 78,
+    "title": "Collaborative filtering",
+    "module": "Search and recommendations",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      77
+    ],
+    "objective": "Infer preferences from user interactions",
+    "exercise": "Build item similarities from a time-split synthetic interaction history",
+    "failure": "Remove most ratings for a subset of users",
+    "evidence": "Compare recall and coverage by interaction density",
+    "status": "PLANNED"
+  },
+  {
+    "id": 79,
+    "title": "Popularity-based recommendations",
+    "module": "Search and recommendations",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      11
+    ],
+    "objective": "Assess the reach and bias of a popularity baseline",
+    "exercise": "Rank products by recent views, clicks and purchases using a rolling window",
+    "failure": "Generate a short promotion on a small product group",
+    "evidence": "Measure exposure concentration, long-tail coverage and ranking decay",
+    "status": "PLANNED"
+  },
+  {
+    "id": 80,
+    "title": "Hybrid recommendations and vector search",
+    "module": "Search and recommendations",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      77,
+      78,
+      79
+    ],
+    "objective": "Combine semantic similarity and behaviour without future data leakage",
+    "exercise": "Blend vector neighbours, co-purchases and popularity using a validation set",
+    "failure": "Introduce new users with no prior interactions",
+    "evidence": "Compare held-out NDCG, recall, retrieval latency and memory by cohort",
+    "status": "PLANNED"
+  },
+  {
+    "id": 81,
+    "title": "Payment gateway architecture",
+    "module": "Payments and financial infrastructure",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      53,
+      56
+    ],
+    "objective": "Define a synthetic provider boundary and reconcile unknown outcomes",
+    "exercise": "Create payment intents through an adapter supporting status lookup",
+    "failure": "Lose a provider response after acceptance",
+    "evidence": "Trace intent and provider IDs and count unresolved operations",
+    "status": "PLANNED"
+  },
+  {
+    "id": 82,
+    "title": "Payment lifecycle state machines",
+    "module": "Payments and financial infrastructure",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      81
+    ],
+    "objective": "Reject invalid payment transitions",
+    "exercise": "Implement authorisation, capture, expiry and failure with explicit state guards",
+    "failure": "Deliver a stale authorisation after capture",
+    "evidence": "Check terminal state and transition audit records for each event permutation",
+    "status": "PLANNED"
+  },
+  {
+    "id": 83,
+    "title": "Double-entry accounting ledgers",
+    "module": "Payments and financial infrastructure",
+    "difficulty": "Intermediate",
+    "prerequisites": [
+      15
+    ],
+    "objective": "Represent financial effects as balanced immutable postings",
+    "exercise": "Record synthetic transfers in integer minor units and derive balances by currency",
+    "failure": "Attempt an unbalanced posting or a mixed-currency offset",
+    "evidence": "Prove every accepted journal balances per currency and rejected journals leave no entries",
+    "status": "PLANNED"
+  },
+  {
+    "id": 84,
+    "title": "Idempotent payment APIs",
+    "module": "Payments and financial infrastructure",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      82,
+      83
+    ],
+    "objective": "Distinguish safe replay from a conflicting request",
+    "exercise": "Persist a scoped key, request fingerprint and capture result transactionally",
+    "failure": "Repeat Pay concurrently and retry after a lost response",
+    "evidence": "Verify one provider capture, one journal, stable replay and a conflict for changed amounts",
+    "status": "PLANNED"
+  },
+  {
+    "id": 85,
+    "title": "Wallet and balance management",
+    "module": "Payments and financial infrastructure",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      83
+    ],
+    "objective": "Separate available, held and settled funds",
+    "exercise": "Implement reserve, release and capture operations against a wallet",
+    "failure": "Expire a hold just as capture begins",
+    "evidence": "Reconcile available and reserved amounts to the ledger without negative spendable funds",
+    "status": "PLANNED"
+  },
+  {
+    "id": 86,
+    "title": "Concurrent payment processing",
+    "module": "Payments and financial infrastructure",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      85,
+      84,
+      17
+    ],
+    "objective": "Serialize competing debits while avoiding duplicate effects",
+    "exercise": "Implement ordered wallet locks and bounded retries for conflicting transfers",
+    "failure": "Run two workers spending the same remaining balance",
+    "evidence": "Compare lock waits, rejection counts, conservation of funds and duplicate postings",
+    "status": "PLANNED"
+  },
+  {
+    "id": 87,
+    "title": "Webhook delivery and verification",
+    "module": "Payments and financial infrastructure",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      49,
+      84
+    ],
+    "objective": "Authenticate and deduplicate synthetic provider callbacks",
+    "exercise": "Verify signed payloads, persist an inbox and schedule bounded retries",
+    "failure": "Send duplicate, tampered and out-of-order deliveries",
+    "evidence": "Show rejected invalid events and exactly one effect per valid event ID",
+    "status": "PLANNED"
+  },
+  {
+    "id": 88,
+    "title": "Refunds and reversals",
+    "module": "Payments and financial infrastructure",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      87,
+      85
+    ],
+    "objective": "Distinguish releasing a hold from refunding a capture",
+    "exercise": "Implement full and partial refunds with compensating postings",
+    "failure": "Deliver a refund before its capture and race two final refunds",
+    "evidence": "Verify deferred handling and that refunded totals never exceed captured amounts",
+    "status": "PLANNED"
+  },
+  {
+    "id": 89,
+    "title": "Payment reconciliation",
+    "module": "Payments and financial infrastructure",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      88,
+      86
+    ],
+    "objective": "Locate mismatches across independent financial records",
+    "exercise": "Compare provider statements, payment state and ledger postings by currency and reference",
+    "failure": "Seed a missing posting and a duplicated statement line",
+    "evidence": "Identify exact discrepancies and demonstrate repeatable reconciliation without new charges",
+    "status": "PLANNED"
+  },
+  {
+    "id": 90,
+    "title": "Settlement and payout systems",
+    "module": "Payments and financial infrastructure",
+    "difficulty": "Advanced",
+    "prerequisites": [
+      89
+    ],
+    "objective": "Calculate payable merchant balances at a cutoff",
+    "exercise": "Batch eligible captures, fees and refunds into synthetic payouts",
+    "failure": "Crash after provider acceptance before recording completion",
+    "evidence": "Reconcile payout references, merchant liabilities and late adjustments",
+    "status": "PLANNED"
+  },
+  {
+    "id": 91,
+    "title": "URL shortener",
+    "module": "Complete system design challenges",
+    "difficulty": "Expert",
+    "prerequisites": [
+      12,
+      34
+    ],
+    "objective": "Design durable key allocation and fast redirects",
+    "exercise": "Implement a unique alias repository with bounded redirect caching",
+    "failure": "Force alias collisions and expire a popular link",
+    "evidence": "Verify destination correctness, collision handling and redirect p99",
+    "status": "PLANNED"
+  },
+  {
+    "id": 92,
+    "title": "Distributed rate limiter",
+    "module": "Complete system design challenges",
+    "difficulty": "Expert",
+    "prerequisites": [
+      54,
+      32
+    ],
+    "objective": "Enforce a shared quota across independent gateways",
+    "exercise": "Implement atomic quota consumption in a shared store with an outage policy",
+    "failure": "Disconnect one gateway from the quota store",
+    "evidence": "Quantify over-admission and rejected legitimate requests per tenant",
+    "status": "PLANNED"
+  },
+  {
+    "id": 93,
+    "title": "Real-time messaging platform",
+    "module": "Complete system design challenges",
+    "difficulty": "Expert",
+    "prerequisites": [
+      5,
+      65
+    ],
+    "objective": "Provide ordered conversation replay across reconnects",
+    "exercise": "Implement per-room sequence numbers and resumable fan-out",
+    "failure": "Disconnect clients while messages arrive out of order",
+    "evidence": "Reconcile recipient histories and measure catch-up delay",
+    "status": "PLANNED"
+  },
+  {
+    "id": 94,
+    "title": "Social media news feed",
+    "module": "Complete system design challenges",
+    "difficulty": "Expert",
+    "prerequisites": [
+      70,
+      32
+    ],
+    "objective": "Balance fan-out on write against feed assembly on read",
+    "exercise": "Implement push and pull timelines with a shared cursor contract",
+    "failure": "Publish from a high-follower account during peak activity",
+    "evidence": "Compare writes per post, feed freshness, duplicate items and read latency",
+    "status": "PLANNED"
+  },
+  {
+    "id": 95,
+    "title": "Video streaming platform",
+    "module": "Complete system design challenges",
+    "difficulty": "Expert",
+    "prerequisites": [
+      8,
+      34
+    ],
+    "objective": "Relate segment size and edge caching to playback continuity",
+    "exercise": "Serve synthetic segments through a private cache and implement adaptive selection",
+    "failure": "Reduce simulated bandwidth mid-playback",
+    "evidence": "Compare startup delay, rebuffer duration, bytes and cache hits",
+    "status": "PLANNED"
+  },
+  {
+    "id": 96,
+    "title": "Ride-hailing platform",
+    "module": "Complete system design challenges",
+    "difficulty": "Expert",
+    "prerequisites": [
+      46,
+      63
+    ],
+    "objective": "Coordinate nearby-driver matching without double assignment",
+    "exercise": "Implement a spatial candidate search and expiring trip reservation",
+    "failure": "Race two riders for one driver using stale locations",
+    "evidence": "Verify exclusive assignment and compare match delay and travel distance",
+    "status": "PLANNED"
+  },
+  {
+    "id": 97,
+    "title": "Food delivery platform",
+    "module": "Complete system design challenges",
+    "difficulty": "Expert",
+    "prerequisites": [
+      48,
+      93
+    ],
+    "objective": "Coordinate restaurant, courier and customer state",
+    "exercise": "Implement an order workflow with timed acceptance and compensation",
+    "failure": "Cancel while a courier accepts a delayed dispatch",
+    "evidence": "Reconcile order history, released reservations and customer notifications",
+    "status": "PLANNED"
+  },
+  {
+    "id": 98,
+    "title": "Flash-sale ticket booking system",
+    "module": "Complete system design challenges",
+    "difficulty": "Expert",
+    "prerequisites": [
+      18,
+      39,
+      61
+    ],
+    "objective": "Protect scarce inventory under a burst",
+    "exercise": "Combine bounded admission, seat holds and expiry with transactional confirmation",
+    "failure": "Retry confirmations as popular holds expire",
+    "evidence": "Compare sold seats to capacity, duplicate tickets, waiting times and rejected demand",
+    "status": "PLANNED"
+  },
+  {
+    "id": 99,
+    "title": "Distributed e-commerce marketplace",
+    "module": "Complete system design challenges",
+    "difficulty": "Expert",
+    "prerequisites": [
+      25,
+      32,
+      48,
+      73,
+      80
+    ],
+    "objective": "Choose service and data boundaries for multi-seller checkout",
+    "exercise": "Route buyer orders, reserve seller inventory and update search projections",
+    "failure": "Interrupt one seller after another seller reserves stock",
+    "evidence": "Reconcile partial orders, compensation, search lag and cost per successful checkout",
+    "status": "PLANNED"
+  },
+  {
+    "id": 100,
+    "title": "Large-scale payment processing platform",
+    "module": "Complete system design challenges",
+    "difficulty": "Expert",
+    "prerequisites": [
+      60,
+      67,
+      90
+    ],
+    "objective": "Maintain financial invariants across retries, failover and settlement",
+    "exercise": "Combine synthetic intent processing, durable events, ledgers and payout batches",
+    "failure": "Fail over during capture and replay delayed provider events",
+    "evidence": "Prove no duplicate money movement and compare reconciliation, recovery time and tail latency",
+    "status": "PLANNED"
+  }
+]

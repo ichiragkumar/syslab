@@ -1,0 +1,5 @@
+# Release criteria
+Run lint, strict type checking, unit, integration, browser, benchmark correctness and production build checks. Keep failed or unavailable suites visible. Inspect light and dark desktop and mobile layouts with keyboard, hover, selection, focus, disabled and reduced motion.
+## Live acceptance
+Open locally, choose 25, generate customers/products/orders and record a baseline. Use two distinct PostgreSQL instances with the same workload. Repeat partition-only, combined and cached variants. Verify physical instance IDs, date pruning, cache invalidation, live telemetry, comparison and resource units. Trigger a shard outage. Probe both shards and verify post-recovery order ownership and acknowledged writes. Complete the code exercise. Restart, reopen the experiment and check for leaked run volumes and containers. Repeat cancellation during provisioning and load.
+Never gate a lab on a speedup. Investigate dropped iterations and differences in seed, hardware, trial count, traffic mix, warm-up and cache state before inferring a cause.
