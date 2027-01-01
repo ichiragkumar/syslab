@@ -588,7 +588,11 @@ button.mobile-toggle:not(.monaco-editor *) {
 .bar .logo{font-size:23px;letter-spacing:-.045em}
 .bar nav{gap:clamp(26px,3.5vw,60px);margin-left:auto}
 .bar nav a{font-size:16px;font-weight:550;letter-spacing:-.012em}
-.bar .icon{margin:0 0 0 16px;min-width:40px;height:40px}
+.bar-tools{display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:12px}
+.bar .icon{margin:0;min-width:40px;height:40px}
+.bar .bar-search{min-height:36px;padding:6px 9px 6px 11px;gap:8px;font-size:13.5px;font-weight:550;color:var(--muted);background:var(--deep);border:1px solid var(--line);border-radius:9px;white-space:nowrap}
+.bar .bar-search:enabled:hover{color:var(--ink);border-color:var(--muted);background:var(--raised)}
+.bar-search-kbd{font-family:var(--font-geist-mono),monospace;font-size:11px;font-weight:600;line-height:1.25;padding:2px 5px;border-radius:5px;border:1px solid var(--line);background:var(--raised);color:var(--muted)}
 .route:focus{outline:0}
 .route{animation:arrive .32s cubic-bezier(.22,1,.36,1) both}
 @keyframes arrive{from{opacity:.48;transform:translateY(5px)}to{opacity:1;transform:none}}
@@ -599,7 +603,12 @@ button.mobile-toggle:not(.monaco-editor *) {
  .bar nav{height:46px;gap:10px}
  .bar nav a{font-size:15px}
  .bar .logo{font-size:21px}
+ .bar-tools{margin-left:auto;gap:4px}
  input:not(.monaco-editor *),select,textarea{font-size:16px}
+}
+@media(max-width:640px){
+ .bar-search-label,.bar-search-kbd{display:none}
+ .bar .bar-search{min-width:40px;width:40px;height:40px;padding:0;background:transparent;border-color:transparent;color:var(--ink)}
 }
 @media(prefers-reduced-motion:no-preference){
  html:not(.lenis){scroll-behavior:smooth}
